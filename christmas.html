@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fffaf5">
   <title>Ein ziemlich merkwürdiger Heiligabend</title>
-  <link rel="stylesheet" href="map.css?v=3">
+  <link rel="stylesheet" href="map.css?v=4">
   <style>
     :root {
       --paper:#fffaf5; --ink:#514a48; --muted:#9a8f8a;
@@ -110,7 +110,7 @@
     <a class="back" href="main.html">Zurück</a>
   </main>
 
-  <script src="map.js?v=3"></script>
+  <script src="map.js?v=4"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     const nameElement = document.querySelector("#player-name");
@@ -126,7 +126,9 @@
       nameElement.textContent = playerName;
     }
 
-    noteButton.addEventListener("click", () => {
+    const noteRead = localStorage.getItem("starsite-christmas-note-read") === "true";
+
+    function showReadNote() {
       letter.hidden = false;
       keyArea.hidden = false;
       noteButton.setAttribute("aria-expanded", "true");
@@ -135,6 +137,15 @@
       noteButton.style.cursor = "default";
       noteButton.style.opacity = ".7";
       hint.textContent = "Auf der Rückseite klimpert etwas ...";
+    }
+
+    if (noteRead) {
+      showReadNote();
+    }
+
+    noteButton.addEventListener("click", () => {
+      localStorage.setItem("starsite-christmas-note-read", "true");
+      showReadNote();
     });
 
     continueButton.addEventListener("click", () => {

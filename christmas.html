@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffaf5">
+  <title>Ein ziemlich merkwürdiger Heiligabend</title>
+  <style>
+    :root {
+      --paper:#fffaf5; --ink:#514a48; --muted:#9a8f8a;
+      --pink:#f2c9cf; --pink-dark:#d98f9d; --peach:#f7dfcf;
+      --line:#eee3dc; --white:#fffefd;
+    }
+    * { box-sizing:border-box; }
+    body {
+      min-height:100vh; margin:0; padding:28px 20px; display:grid; place-items:center;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(247,223,207,.5), transparent 25%),
+        radial-gradient(circle at 88% 82%, rgba(242,201,207,.4), transparent 28%),
+        var(--paper);
+      font-family:ui-rounded,"Avenir Next",Avenir,"Segoe UI",sans-serif;
+    }
+    main {
+      width:min(100%,620px); padding:44px clamp(24px,6vw,54px);
+      text-align:center; background:rgba(255,254,253,.92);
+      border:1px solid rgba(238,227,220,.92); border-radius:28px;
+      box-shadow:0 18px 55px rgba(111,83,75,.07); animation:arrive .7s ease both;
+    }
+    .eyebrow { margin:0 0 12px; color:var(--muted); font-size:11px; letter-spacing:.19em; text-transform:uppercase; }
+    h1 { margin:0; font:400 clamp(30px,7vw,42px) Georgia,"Times New Roman",serif; letter-spacing:-.04em; }
+    .intro { max-width:455px; margin:17px auto 26px; color:#897e79; font-size:14px; line-height:1.9; }
+    .scene {
+      position:relative; min-height:190px; margin:0 auto 25px; padding:22px;
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      border:1px solid #f0e5df; border-radius:22px;
+      background:linear-gradient(145deg,#fff8f1,#fff2f1);
+    }
+    .tree { font-size:76px; line-height:1.2; filter:drop-shadow(0 7px 8px rgba(100,75,60,.08)); }
+    .empty { margin:9px 0 0; color:#a18f87; font:italic 14px Georgia,serif; }
+    .note-button {
+      display:inline-flex; align-items:center; gap:9px; margin-top:17px; padding:10px 15px;
+      border:1px solid #ead8d1; border-radius:13px; background:#fffefd; color:#8d6e6e;
+      font:inherit; font-size:13px; cursor:pointer; box-shadow:0 5px 15px rgba(111,83,75,.05);
+      transition:transform .18s, box-shadow .18s, border-color .18s;
+    }
+    .note-button:hover { transform:translateY(-2px); border-color:#e4b9bf; box-shadow:0 8px 18px rgba(111,83,75,.09); }
+    .note-icon { font-size:22px; }
+    .hint { margin:13px 0 0; color:#b2a6a0; font-size:11px; }
+    .letter {
+      margin:24px auto 0; padding:24px clamp(18px,5vw,32px); text-align:left;
+      background:#fffaf1; border:1px solid #eee0ce; border-radius:17px;
+      box-shadow:0 8px 22px rgba(111,83,75,.05);
+      animation:arrive .35s ease both;
+    }
+    .letter[hidden], .key-area[hidden] { display:none; }
+    .letter-label { margin:0 0 13px; color:#ad8c7c; font-size:10px; letter-spacing:.16em; text-transform:uppercase; text-align:center; }
+    .letter p { margin:0 0 13px; color:#756962; font:14px/1.85 Georgia,"Times New Roman",serif; }
+    .letter .signoff { margin:18px 0 0; text-align:right; color:#a4777e; font-style:italic; }
+    .key-area { margin:23px auto 0; padding-top:21px; border-top:1px solid #eee3dc; animation:arrive .4s ease both; }
+    .key { font-size:42px; }
+    .key-area p { margin:8px auto 0; color:#897e79; font-size:13px; line-height:1.8; }
+    .continue {
+      min-height:49px; margin-top:18px; padding:0 24px; border:0; border-radius:14px;
+      background:var(--pink); color:#684f52; font:inherit; font-size:13px; font-weight:600;
+      cursor:pointer; transition:transform .18s,background .18s,box-shadow .18s;
+    }
+    .continue:hover { background:#edbbc4; box-shadow:0 7px 18px rgba(217,143,157,.18); transform:translateY(-1px); }
+    .back { display:inline-block; margin-top:23px; color:#b2a6a0; font-size:11px; text-decoration:none; }
+    .back:hover { color:var(--pink-dark); }
+    @keyframes arrive { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Kapitel 1 · Heiligabend</p>
+    <h1>Das verschwundene Geschenk</h1>
+    <p class="intro" id="opening">
+      Es ist Heiligabend. Draußen glitzert der Schnee, drinnen funkeln die Lichter am Weihnachtsbaum.
+      <span id="player-name">Sternchen</span> kann es kaum erwarten, endlich ihre Geschenke auszupacken.
+    </p>
+
+    <section class="scene" aria-label="Der Weihnachtsbaum ohne Geschenke">
+      <div class="tree" aria-hidden="true">🎄</div>
+      <p class="empty">Aber ... Moment mal. Wo sind die Geschenke?</p>
+      <button class="note-button" id="note-button" type="button" aria-expanded="false" aria-controls="letter">
+        <span class="note-icon" aria-hidden="true">💌</span>
+        Den Zettel aufheben
+      </button>
+      <p class="hint" id="hint">Unter dem Baum liegt tatsächlich nur ein kleiner Zettel.</p>
+    </section>
+
+    <section class="letter" id="letter" hidden aria-live="polite">
+      <p class="letter-label">Eine Nachricht in krakeliger Schrift</p>
+      <p>Na, na, na ... schöne Bescherung!</p>
+      <p>Deine Geschenke sind jetzt in meinem Besitz. Ich, <strong>Ducja</strong>, habe sie mir geschnappt und bin längst über alle Berge!</p>
+      <p>Wenn du sie zurückhaben willst, musst du mir wohl folgen. Viel Glück beim Suchen. Hehehe!</p>
+      <p class="signoff">Mit äußerst weihnachtlichen Grüßen,<br>Ducja</p>
+    </section>
+
+    <section class="key-area" id="key-area" hidden aria-live="polite">
+      <div class="key" aria-hidden="true">🗝️</div>
+      <p>Als du den Zettel umdrehst, fällt etwas Kleines auf den Boden: ein Schlüssel!<br>
+      Vielleicht passt er zu einer Tür irgendwo in diesem Haus ...</p>
+      <button class="continue" id="continue-button" type="button">Den Schlüssel ausprobieren ♡</button>
+    </section>
+
+    <a class="back" href="main.html">Zurück</a>
+  </main>
+
+  <script>
+    const playerName = localStorage.getItem("starsite-player-name");
+    const nameElement = document.querySelector("#player-name");
+    const noteButton = document.querySelector("#note-button");
+    const letter = document.querySelector("#letter");
+    const keyArea = document.querySelector("#key-area");
+    const hint = document.querySelector("#hint");
+    const continueButton = document.querySelector("#continue-button");
+
+    if (!playerName) {
+      window.location.replace("index.html");
+    } else {
+      nameElement.textContent = playerName;
+    }
+
+    noteButton.addEventListener("click", () => {
+      letter.hidden = false;
+      keyArea.hidden = false;
+      noteButton.setAttribute("aria-expanded", "true");
+      noteButton.disabled = true;
+      noteButton.textContent = "Zettel gelesen";
+      noteButton.style.cursor = "default";
+      noteButton.style.opacity = ".7";
+      hint.textContent = "Auf der Rückseite klimpert etwas ...";
+    });
+
+    continueButton.addEventListener("click", () => {
+      window.location.href = "room.html";
+    });
+  </script>
+</body>
+</html>

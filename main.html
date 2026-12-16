@@ -4,44 +4,182 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fffaf5">
-  <title>Dein kleines Abenteuer</title>
+  <title>Ein Ort für dich</title>
   <style>
-    :root { --paper:#fffaf5; --ink:#514a48; --muted:#9a8f8a; --pink:#f2c9cf; --line:#eee3dc; }
-    * { box-sizing:border-box; }
+    :root {
+      --paper: #fffaf5;
+      --ink: #514a48;
+      --muted: #9a8f8a;
+      --pink: #f2c9cf;
+      --pink-dark: #d98f9d;
+      --peach: #f7dfcf;
+      --line: #eee3dc;
+      --white: #fffefd;
+    }
+    * { box-sizing: border-box; }
     body {
-      min-height:100vh; margin:0; padding:24px; display:grid; place-items:center;
-      color:var(--ink); background:var(--paper);
-      font-family:ui-rounded,"Avenir Next",Avenir,"Segoe UI",sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 20px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(247,223,207,.48), transparent 25%),
+        radial-gradient(circle at 88% 82%, rgba(242,201,207,.38), transparent 28%),
+        var(--paper);
+      font-family: ui-rounded, "Avenir Next", Avenir, "Segoe UI", sans-serif;
     }
     main {
-      width:min(100%,560px); padding:48px 36px; text-align:center;
-      background:#fffefd; border:1px solid var(--line); border-radius:26px;
-      box-shadow:0 18px 55px rgba(111,83,75,.06);
+      width: min(100%, 590px);
+      padding: 48px clamp(25px, 7vw, 58px) 42px;
+      text-align: center;
+      background: rgba(255,254,253,.9);
+      border: 1px solid rgba(238,227,220,.92);
+      border-radius: 28px;
+      box-shadow: 0 18px 55px rgba(111,83,75,.07);
+      animation: arrive .7s ease both;
     }
-    .flower { color:#d98f9d; font-size:30px; }
-    h1 { margin:16px 0 10px; font:400 clamp(30px,7vw,40px) Georgia,serif; letter-spacing:-.04em; }
-    p { color:var(--muted); font-size:14px; line-height:1.8; }
-    .tag { display:inline-block; margin-top:18px; padding:7px 12px; border-radius:99px; background:#fff1ef; color:#a66f79; font-size:11px; letter-spacing:.08em; }
-    a { display:inline-block; margin-top:24px; color:#a66f79; font-size:12px; }
+    .flower {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 23px;
+      border-radius: 20px;
+      background: #fff1ef;
+      color: var(--pink-dark);
+      font-size: 27px;
+      transform: rotate(-7deg);
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font: 400 clamp(32px, 7vw, 43px) Georgia, "Times New Roman", serif;
+      letter-spacing: -.04em;
+    }
+    .lead {
+      margin: 15px auto 28px;
+      color: #897e79;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    .divider {
+      width: 46px;
+      height: 1px;
+      margin: 0 auto 26px;
+      background: #e9c9c8;
+    }
+    .story {
+      max-width: 430px;
+      margin: 0 auto;
+      color: #776d68;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+    .story p { margin: 0 0 17px; }
+    .whisper {
+      margin: 26px auto 0;
+      color: #a4777e;
+      font: italic 16px/1.7 Georgia, "Times New Roman", serif;
+    }
+    button {
+      min-height: 50px;
+      margin-top: 30px;
+      padding: 0 27px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--pink);
+      color: #684f52;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .18s, background .18s, box-shadow .18s;
+    }
+    button:hover {
+      background: #edbbc4;
+      box-shadow: 0 7px 18px rgba(217,143,157,.18);
+      transform: translateY(-1px);
+    }
+    button:active { transform: translateY(0); }
+    .message {
+      min-height: 25px;
+      margin: 17px 0 0;
+      color: #a4777e;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .back {
+      display: inline-block;
+      margin-top: 18px;
+      color: #b2a6a0;
+      font-size: 11px;
+      text-decoration: none;
+    }
+    .back:hover { color: var(--pink-dark); }
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 420px) {
+      main { padding-top: 39px; padding-bottom: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
   <main>
     <div class="flower" aria-hidden="true">✿</div>
-    <span class="tag">WORK IN PROGRESS</span>
-    <h1 id="welcome">Willkommen!</h1>
-    <p>Hier entsteht gerade etwas Kleines und Besonderes.<br>Schau bald wieder vorbei.</p>
-    <a href="index.html">Zurück zum Anfang</a>
+    <p class="eyebrow">Ein kleiner Anfang</p>
+    <h1 id="welcome">Willkommen.</h1>
+    <p class="lead">Wie schön, dass du hier bist. Dieser kleine Ort gehört für eine Weile ganz dir.</p>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <section class="story" aria-label="Über dein Abenteuer">
+      <p>Ich wollte dir keinen gewöhnlichen Gruß schenken, sondern einen Ort, den du Stück für Stück entdecken kannst.</p>
+      <p>Hinter manchen Türen warten kleine Rätsel. An anderen Stellen findest du Hinweise, versteckte Wege und Dinge, die erst auf den zweiten Blick ihren Sinn ergeben.</p>
+      <p>Du musst dich nicht beeilen. Schau dich um, probiere Dinge aus und folge deiner Neugier. Vielleicht führt dich eine unscheinbare Spur viel weiter, als du zuerst denkst.</p>
+    </section>
+
+    <p class="whisper">Nicht jedes Geheimnis zeigt sich dort, wo man zuerst sucht.</p>
+
+    <button id="begin-button" type="button">Abenteuer beginnen <span aria-hidden="true">♡</span></button>
+    <p class="message" id="message" aria-live="polite"></p>
+    <a class="back" href="index.html">Zum Anfang zurück</a>
   </main>
+
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     const heading = document.querySelector("#welcome");
+    const beginButton = document.querySelector("#begin-button");
+    const message = document.querySelector("#message");
 
     if (!playerName) {
       window.location.replace("index.html");
     } else {
       heading.textContent = `Willkommen, ${playerName}.`;
     }
+
+    beginButton.addEventListener("click", () => {
+      message.textContent = "Der erste Weg ist noch verborgen. Aber keine Sorge: Er wartet schon auf dich. ♡";
+      beginButton.textContent = "Ich bin gespannt!";
+      beginButton.disabled = true;
+      beginButton.style.cursor = "default";
+      beginButton.style.opacity = ".8";
+    });
   </script>
 </body>
 </html>

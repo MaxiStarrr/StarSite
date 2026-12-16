@@ -3,7 +3,7 @@
   const roomId = body.dataset.roomId;
   const roomName = body.dataset.roomName;
   const showMap = body.dataset.mapVisible === "true";
-  if (!roomId || !roomName || !showMap) return;
+  if (!roomId || !roomName) return;
 
   const storageKey = "starsite-visited-rooms";
   let visited = [];
@@ -29,6 +29,8 @@
       console.warn("StarSite: Räume konnten nicht gespeichert werden.", error);
     }
   }
+
+  if (!showMap) return;
 
   const map = document.createElement("aside");
   map.id = "starsite-map";

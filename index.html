@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffaf5">
+  <title>Ein kleiner Anfang</title>
+  <style>
+    :root {
+      --paper: #fffaf5;
+      --ink: #514a48;
+      --muted: #9a8f8a;
+      --pink: #f2c9cf;
+      --pink-dark: #d98f9d;
+      --peach: #f7dfcf;
+      --line: #eee3dc;
+      --white: #fffefd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(247,223,207,.48), transparent 25%),
+        radial-gradient(circle at 85% 82%, rgba(242,201,207,.34), transparent 27%),
+        var(--paper);
+      font-family: ui-rounded, "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+    .card {
+      width: min(100%, 430px);
+      padding: 48px 38px 40px;
+      text-align: center;
+      background: rgba(255,254,253,.88);
+      border: 1px solid rgba(238,227,220,.9);
+      border-radius: 28px;
+      box-shadow: 0 18px 55px rgba(111, 83, 75, .07);
+      animation: arrive .7s ease both;
+    }
+    .flower {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 24px;
+      border-radius: 20px;
+      background: #fff1ef;
+      color: var(--pink-dark);
+      font-size: 27px;
+      transform: rotate(-7deg);
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 8vw, 40px);
+      font-weight: 400;
+      letter-spacing: -.04em;
+    }
+    .intro {
+      max-width: 290px;
+      margin: 15px auto 30px;
+      color: #897e79;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+    label {
+      display: block;
+      margin: 0 0 9px;
+      text-align: left;
+      color: #817570;
+      font-size: 12px;
+    }
+    input {
+      width: 100%;
+      height: 51px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      background: #fffdfb;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input::placeholder { color: #c1b6b0; }
+    input:focus {
+      border-color: #e7b5bd;
+      box-shadow: 0 0 0 4px rgba(242,201,207,.23);
+    }
+    button {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 13px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--pink);
+      color: #684f52;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .18s, background .18s, box-shadow .18s;
+    }
+    button:hover {
+      background: #edbbc4;
+      box-shadow: 0 7px 18px rgba(217,143,157,.18);
+      transform: translateY(-1px);
+    }
+    button:active { transform: translateY(0); }
+    .tiny-note {
+      margin: 24px 0 0;
+      color: #b2a6a0;
+      font-size: 11px;
+    }
+    .error {
+      min-height: 17px;
+      margin: 8px 0 0;
+      color: #bd6f7d;
+      text-align: left;
+      font-size: 12px;
+    }
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 420px) {
+      .card { padding: 40px 25px 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="flower" aria-hidden="true">✿</div>
+    <p class="eyebrow">Ein kleines Abenteuer beginnt</p>
+    <h1>Schön, dass du da bist.</h1>
+    <p class="intro">
+      Bevor sich die erste Tür öffnet, verrate mir doch,
+      wie ich dich nennen darf.
+    </p>
+
+    <form id="name-form">
+      <label for="player-name">Dein Name</label>
+      <input
+        id="player-name"
+        name="player-name"
+        type="text"
+        maxlength="24"
+        autocomplete="nickname"
+        placeholder="Schreib deinen Namen hier …"
+        required
+      >
+      <p class="error" id="error" aria-live="polite"></p>
+      <button type="submit">Weiter geht's <span aria-hidden="true">♡</span></button>
+    </form>
+
+    <p class="tiny-note">Nimm dir Zeit. Hier läuft nichts davon.</p>
+  </main>
+
+  <script>
+    const form = document.querySelector("#name-form");
+    const nameInput = document.querySelector("#player-name");
+    const error = document.querySelector("#error");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const playerName = nameInput.value.trim();
+
+      if (!playerName) {
+        error.textContent = "Trag bitte einen Namen ein.";
+        nameInput.focus();
+        return;
+      }
+
+      // Der Name bleibt auf diesem Gerät und in diesem Browser gespeichert.
+      localStorage.setItem("starsite-player-name", playerName);
+      window.location.href = "main.html";
+    });
+  </script>
+</body>
+</html>

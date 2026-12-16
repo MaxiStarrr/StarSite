@@ -45,7 +45,7 @@
   } catch (error) {
     console.warn("StarSite: Karten-Freischaltung konnte nicht gelesen werden.", error);
   }
-  if (!mapUnlocked) return;
+  if (!mapUnlocked || body.dataset.mapVisible !== "true") return;
 
   const map = document.createElement("aside");
   map.id = "starsite-map";

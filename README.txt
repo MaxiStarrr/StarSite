@@ -1,19 +1,18 @@
-StarSite – erster Prototyp
+StarSite – erster Seiten-Prototyp
 
 Dateien:
 - index.html: Namenseingabe / Startseite
-- main.html: persönliche Begrüßung und Einführung in die Rätselwelt
+- main.html: vorläufige Main Page (Work in Progress)
 
 So testest du es:
-1. Repository herunterladen oder klonen.
-2. index.html in einem Browser öffnen.
-3. Einen Namen eingeben und auf „Weiter geht's“ klicken.
+1. Entpacke den Ordner.
+2. Öffne index.html in einem Browser.
+3. Gib einen Namen ein und klicke auf „Weiter geht's“.
 
 Der Name wird mit localStorage im Browser gespeichert und auf main.html angezeigt.
-Das funktioniert auf demselben Gerät und im selben Browser. Es ist kein Account-System
-und synchronisiert den Namen nicht zwischen Geräten oder Browsern.
+Das funktioniert auf demselben Gerät und im selben Browser. Für eine spätere Veröffentlichung
+werden beide HTML-Dateien gemeinsam hochgeladen.
 
-Projektstatus:
-- Seite 1 ist ein erster Design-Prototyp.
-- Seite 2 ist eine vorläufige Begrüßungsseite.
-- Die eigentliche Spielwelt, Navigation und Rätsel sind noch in Arbeit.
+Hinweis:
+Das ist ein erster Frontend-Prototyp. localStorage ist kein Account-System und synchronisiert
+den Namen nicht zwischen Geräten oder Browsern.

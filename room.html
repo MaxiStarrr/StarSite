@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffaf5">
+  <title>Hinter der Tür</title>
+  <style>
+    * { box-sizing:border-box; }
+    body {
+      min-height:100vh; margin:0; padding:24px; display:grid; place-items:center;
+      color:#514a48; background:#fffaf5;
+      font-family:ui-rounded,"Avenir Next",Avenir,"Segoe UI",sans-serif;
+    }
+    main {
+      width:min(100%,520px); padding:46px 32px; text-align:center;
+      background:#fffefd; border:1px solid #eee3dc; border-radius:26px;
+      box-shadow:0 18px 55px rgba(111,83,75,.06);
+    }
+    .icon { font-size:46px; }
+    h1 { margin:17px 0 12px; font:400 clamp(30px,7vw,39px) Georgia,serif; }
+    p { color:#9a8f8a; font-size:14px; line-height:1.85; }
+    a { display:inline-block; margin-top:19px; color:#a66f79; font-size:12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">🚪</div>
+    <h1>Die Tür ist offen!</h1>
+    <p id="room-text">Der Schlüssel hat gepasst. Dahinter wartet der nächste Teil deines Abenteuers.</p>
+    <p>Dieser Raum bekommt bald seinen eigenen Inhalt. Für heute hast du den ersten geheimen Weg gefunden. ♡</p>
+    <a href="christmas.html">Zurück zum Weihnachtsbaum</a>
+  </main>
+  <script>
+    const playerName = localStorage.getItem("starsite-player-name");
+    if (!playerName) {
+      window.location.replace("index.html");
+    } else {
+      document.querySelector("#room-text").textContent =
+        `Gut gemacht, ${playerName}! Der Schlüssel hat gepasst. Dahinter wartet der nächste Teil deines Abenteuers.`;
+    }
+  </script>
+</body>
+</html>

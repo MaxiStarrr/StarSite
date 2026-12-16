@@ -2,16 +2,14 @@
   const body = document.body;
   const roomId = body.dataset.roomId;
   const roomName = body.dataset.roomName;
-  const showMap = body.dataset.mapVisible === "true";
   if (!roomId || !roomName) return;
 
-  const storageKey = "starsite-visited-rooms";
+  const roomsKey = "starsite-visited-rooms";
+  const unlockedKey = "starsite-map-unlocked";
   let visited = [];
 
-  // Read saved rooms safely. Ignore malformed old entries instead of
-  // letting one bad entry prevent the map from appearing.
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    const saved = JSON.parse(localStorage.getItem(roomsKey) || "[]");
     if (Array.isArray(saved)) {
       visited = saved.filter(room =>
         room && typeof room.id === "string" && typeof room.name === "string"
@@ -24,13 +22,18 @@
   if (!visited.some(room => room.id === roomId)) {
     visited.push({ id: roomId, name: roomName });
     try {
-      localStorage.setItem(storageKey, JSON.stringify(visited));
+      localStorage.setItem(roomsKey, JSON.stringify(visited));
     } catch (error) {
       console.warn("StarSite: Räume konnten nicht gespeichert werden.", error);
     }
   }
 
-  if (!showMap) return;
+  // The map becomes permanently available after the first room is discovered.
+  if (roomId === "first-room") {
+    localStorage.setItem(unlockedKey, "true");
+  }
+  const mapUnlocked = localStorage.getItem(unlockedKey) === "true";
+  if (!mapUnlocked) return;
 
   const map = document.createElement("aside");
   map.id = "starsite-map";
@@ -53,7 +56,7 @@
 
   const heading = document.createElement("p");
   heading.className = "map-heading";
-  heading.textContent = "Bereits entdeckte Räume";
+  heading.textContent = "Deine entdeckten Räume";
 
   const list = document.createElement("ol");
   list.className = "map-list";
@@ -62,21 +65,27 @@
     const item = document.createElement("li");
     item.className = "map-room" + (room.id === roomId ? " is-current" : "");
 
-    const dot = document.createElement("span");
-    dot.className = "map-dot";
-    dot.setAttribute("aria-hidden", "true");
+    const card = document.createElement("div");
+    card.className = "map-room-card";
+
+    const marker = document.createElement("span");
+    marker.className = "map-room-marker";
+    marker.textContent = room.id === roomId ? "✦" : "♡";
 
     const name = document.createElement("span");
+    name.className = "map-room-name";
     name.textContent = room.name;
-    item.append(dot, name);
+
+    card.append(marker, name);
 
     if (room.id === roomId) {
       const current = document.createElement("span");
       current.className = "map-current";
-      current.textContent = "HIER";
-      item.append(current);
+      current.textContent = "DU BIST HIER";
+      card.append(current);
     }
 
+    item.append(card);
     list.append(item);
   });
 

@@ -21,18 +21,30 @@
 
   if (!visited.some(room => room.id === roomId)) {
     visited.push({ id: roomId, name: roomName });
+  }
+
+  try {
+    localStorage.setItem(roomsKey, JSON.stringify(visited));
+  } catch (error) {
+    console.warn("StarSite: Räume konnten nicht gespeichert werden.", error);
+  }
+
+  // The map unlocks permanently as soon as the first room is reached.
+  const hasReachedFirstRoom = visited.some(room => room.id === "first-room");
+  if (hasReachedFirstRoom) {
     try {
-      localStorage.setItem(roomsKey, JSON.stringify(visited));
+      localStorage.setItem(unlockedKey, "true");
     } catch (error) {
-      console.warn("StarSite: Räume konnten nicht gespeichert werden.", error);
+      console.warn("StarSite: Karten-Freischaltung konnte nicht gespeichert werden.", error);
     }
   }
 
-  // The map becomes permanently available after the first room is discovered.
-  if (roomId === "first-room") {
-    localStorage.setItem(unlockedKey, "true");
+  let mapUnlocked = hasReachedFirstRoom;
+  try {
+    mapUnlocked = mapUnlocked || localStorage.getItem(unlockedKey) === "true";
+  } catch (error) {
+    console.warn("StarSite: Karten-Freischaltung konnte nicht gelesen werden.", error);
   }
-  const mapUnlocked = localStorage.getItem(unlockedKey) === "true";
   if (!mapUnlocked) return;
 
   const map = document.createElement("aside");

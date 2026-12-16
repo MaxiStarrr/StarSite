@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fffaf5">
   <title>Hinter der Tür</title>
+  <link rel="stylesheet" href="map.css">
   <style>
     * { box-sizing:border-box; }
     body {
@@ -23,7 +24,7 @@
     a { display:inline-block; margin-top:19px; color:#a66f79; font-size:12px; }
   </style>
 </head>
-<body>
+<body data-room-id="first-room" data-room-name="Hinter der Tür" data-map-visible="true">
   <main>
     <div class="icon" aria-hidden="true">🚪</div>
     <h1>Die Tür ist offen!</h1>
@@ -31,6 +32,7 @@
     <p>Dieser Raum bekommt bald seinen eigenen Inhalt. Für heute hast du den ersten geheimen Weg gefunden. ♡</p>
     <a href="christmas.html">Zurück zum Weihnachtsbaum</a>
   </main>
+  <script src="map.js"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {

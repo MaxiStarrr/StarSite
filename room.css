@@ -1,9 +1,9 @@
 /* Shared room frame for StarSite.
-   Keep every room image and its percentage-based hotspots inside this frame.
-   The 10px inset prevents artwork from being clipped at viewport edges.
-   Reuse these classes for all future room pages. */
+   Every room image stays inside a safe frame. Dialogue lives in its own
+   bottom area, never over the artwork. Reuse these classes for all rooms. */
 :root {
   --room-background: #a3a3a3;
+  --room-dialogue-space: 190px;
 }
 
 * {
@@ -24,19 +24,22 @@ body {
 }
 
 .room-screen {
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
   display: grid;
   place-items: center;
-  padding: 10px;
+  padding: 10px 10px calc(var(--room-dialogue-space) + 10px);
   background: var(--room-background);
 }
 
 .scene {
   position: relative;
   isolation: isolate;
-  width: min(calc(100vw - 20px), calc(143.82vh - 28.76px));
-  width: min(calc(100vw - 20px), calc(143.82svh - 28.76px));
+  width: min(
+    calc(100vw - 20px),
+    calc((100svh - var(--room-dialogue-space) - 20px) * (1024 / 712))
+  );
   aspect-ratio: 1024 / 712;
   margin: auto;
 }
@@ -49,4 +52,32 @@ body {
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+}
+
+/* Dialogue is separated from the image, so it cannot hide the room's edge. */
+.dialogue-layer {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  height: var(--room-dialogue-space);
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 8px 10px 10px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.dialogue-layer[hidden] {
+  display: none;
+}
+
+.dialogue {
+  pointer-events: auto;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --room-dialogue-space: 220px;
+  }
 }

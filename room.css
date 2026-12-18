@@ -1,0 +1,59 @@
+/* Shared room frame for StarSite.
+   Keep every room image and its percentage-based hotspots inside this frame.
+   The 10px inset prevents the artwork from being clipped at viewport edges. */
+:root {
+  --room-margin: 10px;
+  --room-background: #a3a3a3;
+  --room-image-ratio: 1024 / 712;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--room-background);
+}
+
+.room-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: var(--room-margin);
+  background: var(--room-background);
+}
+
+.scene {
+  position: relative;
+  isolation: isolate;
+  width: min(
+    calc(100vw - (2 * var(--room-margin))),
+    calc((100vh - (2 * var(--room-margin))) * (1024 / 712))
+  );
+  width: min(
+    calc(100vw - (2 * var(--room-margin))),
+    calc((100svh - (2 * var(--room-margin))) * (1024 / 712))
+  );
+  aspect-ratio: var(--room-image-ratio);
+  margin: auto;
+}
+
+.room-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}

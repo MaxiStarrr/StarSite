@@ -1,9 +1,9 @@
 /* Shared room frame for StarSite.
-   Every room image stays inside a safe frame. Dialogue lives in its own
-   bottom area, never over the artwork. Reuse these classes for all rooms. */
+   All room art uses almost the full viewport with a small, consistent gutter.
+   Dialogue floats over the empty upper wall and never dims or crops the scene. */
 :root {
   --room-background: #a3a3a3;
-  --room-dialogue-space: 190px;
+  --room-gutter: 10px;
 }
 
 * {
@@ -24,12 +24,12 @@ body {
 }
 
 .room-screen {
+  width: 100%;
   height: 100vh;
   height: 100svh;
-  min-height: 0;
   display: grid;
   place-items: center;
-  padding: 10px 10px calc(var(--room-dialogue-space) + 10px);
+  padding: var(--room-gutter);
   background: var(--room-background);
 }
 
@@ -37,8 +37,8 @@ body {
   position: relative;
   isolation: isolate;
   width: min(
-    calc(100vw - 20px),
-    calc((100svh - var(--room-dialogue-space) - 20px) * (1024 / 712))
+    calc(100vw - (2 * var(--room-gutter))),
+    calc((100svh - (2 * var(--room-gutter))) * (1024 / 712))
   );
   aspect-ratio: 1024 / 712;
   margin: auto;
@@ -54,16 +54,19 @@ body {
   pointer-events: none;
 }
 
-/* Dialogue is separated from the image, so it cannot hide the room's edge. */
+/* The dialogue is a small floating card on the blank upper wall.
+   It has no full-screen backdrop and does not reserve space by shrinking the room. */
 .dialogue-layer {
   position: fixed;
   z-index: 30;
-  inset: auto 0 0;
-  height: var(--room-dialogue-space);
+  top: 72px;
+  left: 50%;
+  width: min(690px, calc(100vw - 32px));
+  height: auto;
+  transform: translateX(-50%);
   display: grid;
-  align-items: end;
   justify-items: center;
-  padding: 8px 10px 10px;
+  padding: 0;
   background: transparent;
   pointer-events: none;
 }
@@ -73,11 +76,13 @@ body {
 }
 
 .dialogue {
+  width: 100%;
   pointer-events: auto;
 }
 
 @media (max-width: 600px) {
-  :root {
-    --room-dialogue-space: 220px;
+  .dialogue-layer {
+    top: 76px;
+    width: calc(100vw - 20px);
   }
 }

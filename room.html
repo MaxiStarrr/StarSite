@@ -3,43 +3,252 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#fffaf5">
-  <title>Hinter der Tür</title>
+  <meta name="theme-color" content="#a3a3a3">
+  <title>Wohnzimmer Dreieck</title>
   <link rel="stylesheet" href="map.css?v=5">
   <style>
-    * { box-sizing:border-box; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
     body {
-      min-height:100vh; margin:0; padding:24px; display:grid; place-items:center;
-      color:#514a48; background:#fffaf5;
-      font-family:ui-rounded,"Avenir Next",Avenir,"Segoe UI",sans-serif;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      background: #a3a3a3;
+      color: #332b27;
+      font-family: ui-rounded, "Avenir Next", Avenir, "Segoe UI", sans-serif;
     }
-    main {
-      width:min(100%,520px); padding:46px 32px; text-align:center;
-      background:#fffefd; border:1px solid #eee3dc; border-radius:26px;
-      box-shadow:0 18px 55px rgba(111,83,75,.06);
+    .room-screen {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #a3a3a3;
     }
-    .icon { font-size:46px; }
-    h1 { margin:17px 0 12px; font:400 clamp(30px,7vw,39px) Georgia,serif; }
-    p { color:#9a8f8a; font-size:14px; line-height:1.85; }
-    a { display:inline-block; margin-top:19px; color:#a66f79; font-size:12px; }
+    .scene {
+      position: relative;
+      isolation: isolate;
+      width: min(100vw, 143.82dvh);
+      aspect-ratio: 1024 / 712;
+    }
+    .room-art {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+    .hotspot {
+      position: absolute;
+      z-index: 2;
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hotspot:hover { background: rgba(255,255,255,.07); }
+    .hotspot:focus-visible {
+      outline: 3px solid rgba(255,255,255,.95);
+      outline-offset: 3px;
+      background: rgba(255,255,255,.09);
+    }
+    .door-left {
+      left: 0;
+      top: 48.5%;
+      width: 9%;
+      height: 51.5%;
+      clip-path: polygon(0 16%, 100% 0, 100% 87%, 0 100%);
+    }
+    .door-right {
+      left: 91.9%;
+      top: 28.8%;
+      width: 8.1%;
+      height: 71.2%;
+      clip-path: polygon(0 0, 100% 14%, 100% 100%, 0 88%);
+    }
+    .window-hotspot {
+      left: 20.8%;
+      top: 41.2%;
+      width: 13.5%;
+      height: 19.5%;
+      border-radius: 4px;
+    }
+    .back-link {
+      position: fixed;
+      z-index: 10;
+      top: 16px;
+      left: 16px;
+      padding: 9px 13px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 12px;
+      background: rgba(255,255,255,.8);
+      color: #554b48;
+      font-size: 12px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,.08);
+    }
+    .back-link:hover { background: #fff; }
+    .dialogue-layer {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      align-items: end;
+      justify-items: center;
+      padding: 22px;
+      background: rgba(35, 31, 30, .28);
+    }
+    .dialogue-layer[hidden] { display: none; }
+    .dialogue {
+      width: min(100%, 690px);
+      padding: 20px 23px 17px;
+      border: 1px solid #e8d8d1;
+      border-radius: 20px;
+      background: rgba(255,254,253,.98);
+      box-shadow: 0 16px 50px rgba(35,25,20,.2);
+      animation: dialogue-arrive .2s ease both;
+    }
+    .speaker {
+      margin: 0 0 7px;
+      color: #b17c85;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .dialogue-text {
+      margin: 0;
+      color: #554b48;
+      font: 17px/1.65 Georgia, "Times New Roman", serif;
+    }
+    .dialogue-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 13px;
+    }
+    .dialogue-close {
+      min-width: 105px;
+      min-height: 40px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      background: #f2c9cf;
+      color: #684f52;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dialogue-close:hover { background: #edbbc4; }
+    @keyframes dialogue-arrive {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 600px) {
+      .back-link { top: 9px; left: 9px; padding: 8px 10px; }
+      .dialogue-layer { padding: 10px; }
+      .dialogue { padding: 16px 17px 13px; border-radius: 16px; }
+      .dialogue-text { font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
-<body data-room-id="first-room" data-room-name="Hinter der Tür" data-map-visible="true">
-  <main>
-    <div class="icon" aria-hidden="true">🚪</div>
-    <h1>Die Tür ist offen!</h1>
-    <p id="room-text">Der Schlüssel hat gepasst. Dahinter wartet der nächste Teil deines Abenteuers.</p>
-    <p>Dieser Raum bekommt bald seinen eigenen Inhalt. Für heute hast du den ersten geheimen Weg gefunden. ♡</p>
-    <a href="christmas.html">Zurück zum Weihnachtsbaum</a>
+<body data-room-id="haus1" data-room-name="Wohnzimmer Dreieck" data-map-visible="true">
+  <main class="room-screen">
+    <div class="scene" id="scene">
+      <img
+        class="room-art"
+        src="assets/haus1.png"
+        alt="Ein handgezeichnetes, graues Wohnzimmer mit einem Sofa, einem Gitterfenster und zwei Türen."
+        draggable="false"
+      >
+      <button class="hotspot door-left" id="door-left" type="button" aria-label="Linke, verschlossene Tür"></button>
+      <button class="hotspot door-right" id="door-right" type="button" aria-label="Rechte, verschlossene Tür"></button>
+      <button class="hotspot window-hotspot" id="window-hotspot" type="button" aria-label="Gitterfenster untersuchen"></button>
+    </div>
   </main>
-  <script src="map.js?v=6"></script>
+
+  <a class="back-link" href="christmas.html">← Zurück zum Zettel</a>
+
+  <div class="dialogue-layer" id="dialogue-layer" hidden>
+    <section
+      class="dialogue"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialogue-speaker"
+      aria-describedby="dialogue-text"
+    >
+      <p class="speaker" id="dialogue-speaker">Sternchen</p>
+      <p class="dialogue-text" id="dialogue-text"></p>
+      <div class="dialogue-actions">
+        <button class="dialogue-close" id="dialogue-close" type="button">Weiter</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="map.js?v=7"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {
       window.location.replace("index.html");
-    } else {
-      document.querySelector("#room-text").textContent =
-        `Gut gemacht, ${playerName}! Der Schlüssel hat gepasst. Dahinter wartet der nächste Teil deines Abenteuers.`;
+    }
+
+    const scene = document.querySelector("#scene");
+    const dialogueLayer = document.querySelector("#dialogue-layer");
+    const dialogueText = document.querySelector("#dialogue-text");
+    const dialogueClose = document.querySelector("#dialogue-close");
+    let lastFocusedElement = null;
+
+    function showDialogue(message) {
+      lastFocusedElement = document.activeElement;
+      dialogueText.textContent = message;
+      dialogueLayer.hidden = false;
+      scene.inert = true;
+      dialogueClose.focus();
+    }
+
+    function closeDialogue() {
+      dialogueLayer.hidden = true;
+      scene.inert = false;
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
+    const lockedDoorMessage = "Ich glaube gegen die Tür zu rennen ohne Schlüssel ist keine so gute Idee...";
+
+    document.querySelector("#door-left").addEventListener("click", () => {
+      showDialogue(lockedDoorMessage);
+    });
+
+    document.querySelector("#door-right").addEventListener("click", () => {
+      showDialogue(lockedDoorMessage);
+    });
+
+    document.querySelector("#window-hotspot").addEventListener("click", () => {
+      showDialogue("Ducja gibt sich zu viel mühe um diese Geschenke zu klauen, GRRR");
+    });
+
+    dialogueClose.addEventListener("click", closeDialogue);
+
+    dialogueLayer.addEventListener("click", (event) => {
+      if (event.target === dialogueLayer) closeDialogue();
+    });
+
+    dialogueLayer.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeDialogue();
+    });
+
+    if (playerName) {
+      showDialogue("DAS GANZE ZIMMER IST GRAU?");
     }
   </script>
 </body>

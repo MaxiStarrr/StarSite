@@ -30,7 +30,7 @@
   }
 
   // The map unlocks permanently as soon as the first room is reached.
-  const hasReachedFirstRoom = visited.some(room => room.id === "first-room");
+  const hasReachedFirstRoom = visited.some(room => room.id === "first-room" || room.id === "haus1");
   if (hasReachedFirstRoom) {
     try {
       localStorage.setItem(unlockedKey, "true");

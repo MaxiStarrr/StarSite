@@ -1,9 +1,8 @@
 /* Shared room frame for StarSite.
-   All room art uses almost the full viewport with a small, consistent gutter.
-   Dialogue floats over the empty upper wall and never dims or crops the scene. */
+   Match the original full-size room image: fit the largest proportional image
+   inside the viewport. Keep the dialogue separate from the artwork. */
 :root {
   --room-background: #a3a3a3;
-  --room-gutter: 10px;
 }
 
 * {
@@ -29,17 +28,15 @@ body {
   height: 100svh;
   display: grid;
   place-items: center;
-  padding: var(--room-gutter);
+  padding: 0;
   background: var(--room-background);
 }
 
 .scene {
   position: relative;
   isolation: isolate;
-  width: min(
-    calc(100vw - (2 * var(--room-gutter))),
-    calc((100svh - (2 * var(--room-gutter))) * (1024 / 712))
-  );
+  width: min(100vw, 143.82dvh);
+  width: min(100vw, 143.82svh);
   aspect-ratio: 1024 / 712;
   margin: auto;
 }
@@ -54,8 +51,7 @@ body {
   pointer-events: none;
 }
 
-/* The dialogue is a small floating card on the blank upper wall.
-   It has no full-screen backdrop and does not reserve space by shrinking the room. */
+/* Dialogue floats in front of the upper wall, without shrinking or cropping the room. */
 .dialogue-layer {
   position: fixed;
   z-index: 30;

@@ -370,3 +370,41 @@
 #starsite-map .map-icon[hidden] {
   display: none !important;
 }
+
+/* Full-size Item009 with transparent safety margins; never crop the map art. */
+#starsite-map .map-toggle {
+  min-height: 84px !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+#starsite-map .map-icon-wrap {
+  flex: 0 0 58px !important;
+  width: 58px !important;
+  height: 68px !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: visible !important;
+}
+#starsite-map .map-icon {
+  display: block !important;
+  width: 58px !important;
+  height: 68px !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  overflow: visible !important;
+}
+#starsite-map .map-icon[hidden] { display: none !important; }
+@media (max-width: 520px) {
+  #starsite-map .map-toggle { min-height: 78px !important; }
+  #starsite-map .map-icon-wrap {
+    flex-basis: 52px !important;
+    width: 52px !important;
+    height: 60px !important;
+  }
+  #starsite-map .map-icon {
+    width: 52px !important;
+    height: 60px !important;
+  }
+}

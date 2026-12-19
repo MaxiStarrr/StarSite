@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#a3a3a3">
   <title>Wohnzimmer Dreieck</title>
   <link rel="stylesheet" href="map.css?v=5">
-  <link rel="stylesheet" href="room.css?v=5">
+  <link rel="stylesheet" href="room.css?v=6">
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
@@ -185,9 +185,9 @@
   <div class="crossword-overlay" id="crossword-rules-layer" hidden>
     <section class="crossword-dialog crossword-rules-dialog" role="dialog" aria-modal="true" aria-labelledby="crossword-rules-title">
       <button class="crossword-close" id="crossword-rules-close" type="button" aria-label="Zurück zum Gespräch">×</button>
-      <p class="crossword-eyebrow">RÄTSEL 01 · DIE ERSTE AUFGABE</p>
+      <p class="crossword-eyebrow" id="crossword-rules-eyebrow">RÄTSEL 01 · DIE ERSTE AUFGABE</p>
       <h2 id="crossword-rules-title">Ein paar Regeln, bevor es losgeht</h2>
-      <p class="crossword-intro">Das Dreieck steckt bei seinem Kreuzworträtsel fest. Hilf ihm, alle sieben Wörter zu finden!</p>
+      <p class="crossword-intro" id="crossword-rules-intro">Das Dreieck steckt bei seinem Kreuzworträtsel fest. Hilf ihm, alle sieben Wörter zu finden!</p>
       <ol class="crossword-rules-list">
         <li><strong>Wähle einen Hinweis.</strong> Klicke rechts auf einen Hinweis oder direkt auf ein nummeriertes Kästchen. Das zugehörige Wort wird markiert.</li>
         <li><strong>Schreibe Buchstabe für Buchstabe.</strong> Nach jeder Eingabe springt der Cursor zum nächsten Kästchen. Gekreuzte Wörter teilen sich denselben Buchstaben.</li>
@@ -205,9 +205,9 @@
     <section class="crossword-dialog crossword-game-dialog" role="dialog" aria-modal="true" aria-labelledby="crossword-title">
       <header class="crossword-header">
         <div>
-          <p class="crossword-eyebrow">DAS ERSTE KREUZWORTRÄTSEL</p>
+          <p class="crossword-eyebrow" id="crossword-game-eyebrow">DAS ERSTE KREUZWORTRÄTSEL</p>
           <h2 id="crossword-title">Hilf dem Dreieck!</h2>
-          <p class="crossword-subtitle">Sieben Hinweise. Ein Lösungswort pro Hinweis.</p>
+          <p class="crossword-subtitle" id="crossword-game-subtitle">Sieben Hinweise. Ein Lösungswort pro Hinweis.</p>
         </div>
         <button class="crossword-close" id="crossword-game-close" type="button" aria-label="Zum Gespräch zurück">×</button>
       </header>
@@ -226,16 +226,16 @@
           <div class="crossword-clue-list" id="crossword-clue-list"></div>
         </aside>
       </div>
-      <p class="crossword-save-note">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p>
+      <p class="crossword-save-note" id="crossword-save-note">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p>
     </section>
   </div>
 
   <div class="crossword-overlay" id="crossword-success-layer" hidden>
     <section class="crossword-dialog crossword-finish-dialog" role="dialog" aria-modal="true" aria-labelledby="crossword-success-title">
-      <p class="crossword-eyebrow">RÄTSEL 01 · GELÖST</p>
+      <p class="crossword-eyebrow" id="crossword-success-eyebrow">RÄTSEL 01 · GELÖST</p>
       <h2 id="crossword-success-title">Na, das ging ja schnell!</h2>
-      <p class="crossword-quote-speaker">Dreieck</p>
-      <p class="crossword-quote">„DAMN GURL bist du gut, kannst du bitte auch das Lösen? dann kriegst die ein Geschenk“</p>
+      <p class="crossword-quote-speaker" id="crossword-quote-speaker">Dreieck</p>
+      <p class="crossword-quote" id="crossword-quote">„DAMN GURL bist du gut, kannst du bitte auch das Lösen? dann kriegst die ein Geschenk“</p>
       <div class="crossword-dialog-actions">
         <button class="crossword-primary" id="crossword-next" type="button">Weiter zum nächsten Rätsel <span aria-hidden="true">♡</span></button>
       </div>
@@ -344,13 +344,18 @@
         return;
       }
 
-      if (isCrosswordCompleted()) {
-        npcDialogueHeading.textContent = "DREIECK";
-        npcDialogueLine.textContent = "Du hast mein Kreuzworträtsel schon gelöst! Das nächste Rätsel wartet auf dich.";
-        addNpcOption("Zum nächsten Rätsel", openNextRiddle);
-      } else {
+      if (!isPuzzleCompleted(1)) {
+        activateCrossword(1);
         npcDialogueLayer.hidden = true;
         openCrosswordRules();
+      } else if (!isPuzzleCompleted(2)) {
+        npcDialogueHeading.textContent = "DREIECK";
+        npcDialogueLine.textContent = "Mein erstes Kreuzworträtsel hast du schon gelöst! Möchtest du dich an das nächste wagen?";
+        addNpcOption("Zum zweiten Rätsel", openNextRiddle);
+      } else {
+        npcDialogueHeading.textContent = "DREIECK";
+        npcDialogueLine.textContent = "Du hast beide Kreuzworträtsel bereits gelöst!";
+        addNpcOption("Zurück ins Wohnzimmer", closeNpcDialogue);
       }
     }
 
@@ -369,9 +374,8 @@
       if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
     }
 
-    // Crossword 1 uses one shared input for every crossing square.
-    // Sigma starts one square lower so its M crosses TOMNOOK on M.
-    const crosswordWords = [
+    // Both crosswords share the same interface, input behaviour and hint system.
+    const crosswordPuzzleOneWords = [
       { id: 1, direction: "down", clue: "Lass mal Pizza ohne ___ machen.", answer: "NUDELN", row: 0, col: 4 },
       { id: 2, direction: "across", clue: "Die Sportart, die Maxi gemacht hatte.", answer: "VOLLEYBALL", row: 3, col: 0 },
       { id: 3, direction: "down", clue: "Eine Serie, in der zwei „Straight“ Boys den Namen des anderen herausfinden müssen. Äpfel liebende Götter sind auch dabei.", answer: "DEATHNOTE", row: 1, col: 11 },
@@ -380,10 +384,28 @@
       { id: 6, direction: "down", clue: "Besser als Alpha ist ... (Tipp: Mathe hat das selbe Wort auch mal benutzt).", answer: "SIGMA", row: 5, col: 13 },
       { id: 7, direction: "across", clue: "Sollte man in der Bahn treten.", answer: "KINDER", row: 1, col: 8 }
     ];
-    const crosswordRows = 10;
-    const crosswordCols = 18;
-    const crosswordProgressKey = "starsite-crossword-1-progress";
-    const crosswordCompleteKey = "starsite-crossword-1-complete";
+
+    // Puzzle 2, positioned to preserve the crossings from the hand-drawn grid.
+    const crosswordPuzzleTwoWords = [
+      { id: 1, direction: "down", clue: "Die Katze aus Persona 5.", answer: "MORGANA", row: 1, col: 6 },
+      { id: 2, direction: "across", clue: "Maxis Frühstück.", answer: "PIZZA", row: 7, col: 2 },
+      { id: 3, direction: "across", clue: "Has no enemies.", answer: "THORFINN", row: 3, col: 3 },
+      { id: 4, direction: "down", clue: "Gibt dir 5 Sterne.", answer: "MELINDA", row: 0, col: 8 },
+      { id: 5, direction: "down", clue: "Stumpfhose.", answer: "CALZEDONIA", row: 4, col: 4 },
+      { id: 6, direction: "across", clue: "Mein Slogan ist „___-shine“.", answer: "SIMI", row: 12, col: 3 },
+      { id: 7, direction: "down", clue: "„You are, such a fucking ___.“", answer: "SUPERSTAR", row: 3, col: 12 },
+      { id: 8, direction: "across", clue: "Deutschland hasst ihn (denk an einen Monat :)", answer: "MERZ", row: 0, col: 8 },
+      { id: 9, direction: "across", clue: "Aang, Korra, … Pavi.", answer: "AVATAR", row: 9, col: 9 },
+      { id: 10, direction: "across", clue: "Anime: Mobber will die taube Waifu, die einen Tomboy als Bruder hat.", answer: "ASILENTVOICE", row: 6, col: 8 },
+      { id: 11, direction: "down", clue: "Stolz und Adler.", answer: "AMERIKA", row: 9, col: 9 }
+    ];
+
+    let activeCrosswordId = 1;
+    let crosswordWords = crosswordPuzzleOneWords;
+    let crosswordRows = 10;
+    let crosswordCols = 18;
+    let crosswordProgressKey = "starsite-crossword-1-progress";
+    let crosswordCompleteKey = "starsite-crossword-1-complete";
     const crosswordRulesLayer = document.querySelector("#crossword-rules-layer");
     const crosswordLayer = document.querySelector("#crossword-layer");
     const crosswordSuccessLayer = document.querySelector("#crossword-success-layer");
@@ -399,12 +421,49 @@
     let crosswordIsFinishing = false;
     let savedCrosswordProgress = {};
 
-    function isCrosswordCompleted() {
+    function isPuzzleCompleted(puzzleId) {
       try {
-        return localStorage.getItem(crosswordCompleteKey) === "true";
+        return localStorage.getItem("starsite-crossword-" + puzzleId + "-complete") === "true";
       } catch (error) {
         return false;
       }
+    }
+
+    function isCrosswordCompleted() {
+      return isPuzzleCompleted(activeCrosswordId);
+    }
+
+    function activateCrossword(puzzleId) {
+      activeCrosswordId = puzzleId;
+      const isFirst = puzzleId === 1;
+      crosswordWords = isFirst ? crosswordPuzzleOneWords : crosswordPuzzleTwoWords;
+      crosswordRows = isFirst ? 10 : 16;
+      crosswordCols = isFirst ? 18 : 20;
+      crosswordProgressKey = "starsite-crossword-" + puzzleId + "-progress";
+      crosswordCompleteKey = "starsite-crossword-" + puzzleId + "-complete";
+      activeCrosswordWord = isFirst ? 2 : 3;
+      crosswordBuilt = false;
+      crosswordIsFinishing = false;
+      savedCrosswordProgress = {};
+      crosswordInputs.clear();
+      crosswordCells.clear();
+      crosswordStarts.clear();
+
+      document.querySelector("#crossword-rules-eyebrow").textContent =
+        isFirst ? "RÄTSEL 01 · DIE ERSTE AUFGABE" : "RÄTSEL 02 · DIE NÄCHSTE AUFGABE";
+      document.querySelector("#crossword-rules-title").textContent =
+        isFirst ? "Ein paar Regeln, bevor es losgeht" : "Bereit für die nächste Runde?";
+      document.querySelector("#crossword-rules-intro").textContent =
+        "Hilf dem Dreieck, alle " + crosswordWords.length + " Wörter zu finden!";
+      document.querySelector("#crossword-game-eyebrow").textContent =
+        isFirst ? "DAS ERSTE KREUZWORTRÄTSEL" : "DAS ZWEITE KREUZWORTRÄTSEL";
+      document.querySelector("#crossword-game-subtitle").textContent =
+        crosswordWords.length + " Hinweise. Ein Lösungswort pro Hinweis.";
+      document.querySelector("#crossword-grid").setAttribute(
+        "aria-label", "Kreuzworträtsel mit " + crosswordWords.length + " Wörtern"
+      );
+      document.querySelector("#crossword-save-note").textContent =
+        "Dein Fortschritt für Rätsel " + puzzleId + " wird automatisch auf diesem Gerät gespeichert.";
     }
 
     function getCrosswordProgress() {
@@ -520,9 +579,30 @@
       } catch (error) {
         crosswordFeedback.textContent = "Das Rätsel ist gelöst, aber dein Browser konnte den Erfolg nicht speichern.";
       }
+
+      const successEyebrow = document.querySelector("#crossword-success-eyebrow");
+      const successTitle = document.querySelector("#crossword-success-title");
+      const quoteSpeaker = document.querySelector("#crossword-quote-speaker");
+      const quote = document.querySelector("#crossword-quote");
+      const continueButton = document.querySelector("#crossword-next");
+
+      if (activeCrosswordId === 1) {
+        successEyebrow.textContent = "RÄTSEL 01 · GELÖST";
+        successTitle.textContent = "Na, das ging ja schnell!";
+        quoteSpeaker.textContent = "Dreieck";
+        quote.textContent = "„DAMN GURL bist du gut, kannst du bitte auch das Lösen? dann kriegst die ein Geschenk“";
+        continueButton.textContent = "Weiter zum zweiten Rätsel ♡";
+      } else {
+        successEyebrow.textContent = "RÄTSEL 02 · GELÖST";
+        successTitle.textContent = "Auch das zweite Rätsel ist geschafft!";
+        quoteSpeaker.textContent = "STERNCHEN";
+        quote.textContent = "Alle elf Wörter sind richtig. Das zweite Rätsel ist abgeschlossen.";
+        continueButton.textContent = "Zurück zum Wohnzimmer";
+      }
+
       crosswordLayer.hidden = true;
       crosswordSuccessLayer.hidden = false;
-      document.querySelector("#crossword-next").focus();
+      continueButton.focus();
     }
 
     function onCrosswordInput(input, key) {
@@ -538,6 +618,7 @@
 
     function buildCrossword() {
       if (crosswordBuilt) return;
+      crosswordInputs.clear();
       prepareCrosswordData();
       savedCrosswordProgress = getCrosswordProgress();
       crosswordGrid.replaceChildren();
@@ -640,7 +721,7 @@
 
     function openCrosswordRules() {
       if (isCrosswordCompleted()) {
-        openNextRiddle();
+        if (activeCrosswordId === 1) openNextRiddle();
         return;
       }
       buildCrossword();
@@ -673,8 +754,20 @@
       crosswordRulesLayer.hidden = true;
       crosswordSuccessLayer.hidden = true;
       crosswordLayer.hidden = true;
-      nextRiddleLayer.hidden = false;
-      document.querySelector("#next-riddle-back").focus();
+      activateCrossword(2);
+
+      if (isCrosswordCompleted()) {
+        crosswordSuccessLayer.hidden = false;
+        document.querySelector("#crossword-success-eyebrow").textContent = "RÄTSEL 02 · BEREITS GELÖST";
+        document.querySelector("#crossword-success-title").textContent = "Das zweite Rätsel hast du schon geschafft!";
+        document.querySelector("#crossword-quote-speaker").textContent = "STERNCHEN";
+        document.querySelector("#crossword-quote").textContent = "Alle elf Wörter sind bereits richtig gelöst.";
+        document.querySelector("#crossword-next").textContent = "Zurück zum Wohnzimmer";
+        document.querySelector("#crossword-next").focus();
+        return;
+      }
+
+      openCrosswordRules();
     }
 
     function closeNextRiddle() {
@@ -708,7 +801,15 @@
     document.querySelector("#crossword-start").addEventListener("click", startCrossword);
     document.querySelector("#crossword-game-close").addEventListener("click", closeCrossword);
     document.querySelector("#crossword-hint").addEventListener("click", giveCrosswordHint);
-    document.querySelector("#crossword-next").addEventListener("click", openNextRiddle);
+    document.querySelector("#crossword-next").addEventListener("click", () => {
+      if (activeCrosswordId === 1) {
+        openNextRiddle();
+      } else {
+        crosswordSuccessLayer.hidden = true;
+        scene.inert = false;
+        npcHotspot.focus();
+      }
+    });
     document.querySelector("#next-riddle-back").addEventListener("click", closeNextRiddle);
 
     [crosswordRulesLayer, crosswordLayer, crosswordSuccessLayer, nextRiddleLayer].forEach((layer) => {

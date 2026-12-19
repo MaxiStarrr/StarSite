@@ -715,3 +715,58 @@ body {
 .crossword-reward-image[hidden] {
   display: none !important;
 }
+
+
+/* Explicit GrafittiKey pickup window, independent from the shared map script. */
+.grafittikey-acquired-overlay[hidden] {
+  display: none !important;
+}
+.grafittikey-acquired-overlay {
+  position: fixed;
+  z-index: 140 !important;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(36, 29, 26, .62);
+  backdrop-filter: blur(4px);
+}
+.grafittikey-acquired-card {
+  width: min(390px, calc(100vw - 36px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 26px 26px;
+  border: 1px solid #eee3dc;
+  border-radius: 22px;
+  background: #fffaf5;
+  color: #514a48;
+  box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  text-align: center;
+  animation: crossword-arrive .2s ease both;
+}
+.grafittikey-acquired-eyebrow {
+  margin: 0 0 14px;
+  color: #ad8188;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+.grafittikey-acquired-image {
+  display: block;
+  width: 174px;
+  height: 112px;
+  margin: 2px auto 13px;
+  object-fit: contain;
+}
+.grafittikey-acquired-card h2 {
+  margin: 0;
+  color: #514a48;
+  font: 400 29px/1.2 Georgia, "Times New Roman", serif;
+}
+.grafittikey-acquired-card p:not(.grafittikey-acquired-eyebrow) {
+  margin: 10px 0 20px;
+  color: #897e79;
+  font-size: 12px;
+  line-height: 1.65;
+}

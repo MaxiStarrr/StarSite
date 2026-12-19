@@ -339,3 +339,34 @@
 @media (prefers-reduced-motion: reduce) {
   .item-acquired-card { animation-duration: .01ms !important; }
 }
+
+
+/* Map sprite: keep the exact Item009 artwork visible in the map control. */
+#starsite-map {
+  z-index: 999 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#starsite-map .map-toggle {
+  min-height: 60px;
+}
+#starsite-map .map-icon-wrap {
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+#starsite-map .map-icon {
+  display: block !important;
+  width: 44px !important;
+  height: 44px !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#starsite-map .map-icon[hidden] {
+  display: none !important;
+}

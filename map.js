@@ -213,11 +213,7 @@
     close.focus();
   }
 
-  window.addEventListener("starsite:item-acquired", event => {
-    showItemAcquired(event.detail?.itemId);
-  });
-
-  const mapIconPath = "assets/items/Item009.png?v=2";
+  const mapIconPath = new URL("assets/items/Item009.png?v=10", document.baseURI).href;
   let visited = [];
 
   try {
@@ -257,7 +253,7 @@
   } catch (error) {
     console.warn("StarSite: Karten-Freischaltung konnte nicht gelesen werden.", error);
   }
-  if (!mapUnlocked || body.dataset.mapVisible !== "true") return;
+  if (body.dataset.mapVisible !== "true") return;
 
   const map = document.createElement("aside");
   map.id = "starsite-map";
@@ -274,13 +270,13 @@
   const icon = document.createElement("img");
   icon.className = "map-icon";
   icon.src = mapIconPath;
-  icon.alt = "";
-  icon.width = 36;
-  icon.height = 36;
+  icon.alt = "Karte";
+  icon.width = 44;
+  icon.height = 44;
   icon.loading = "eager";
   icon.decoding = "async";
   icon.draggable = false;
-  icon.style.cssText = "display:block;width:36px;height:36px;flex:0 0 36px;object-fit:contain;";
+  icon.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;width:44px!important;height:44px!important;flex:0 0 44px;object-fit:contain;";
 
   const iconFallback = document.createElement("span");
   iconFallback.className = "map-icon-fallback";
@@ -288,6 +284,7 @@
   iconFallback.hidden = true;
 
   icon.addEventListener("error", () => {
+    console.error("StarSite: Item009 konnte nicht geladen werden:", mapIconPath);
     icon.hidden = true;
     iconFallback.hidden = false;
   });

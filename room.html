@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#a3a3a3">
   <title>Wohnzimmer Dreieck</title>
-  <link rel="stylesheet" href="map.css?v=7">
-  <link rel="stylesheet" href="room.css?v=7">
+  <link rel="stylesheet" href="map.css?v=8">
+  <link rel="stylesheet" href="room.css?v=8">
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
@@ -245,6 +245,16 @@
     </section>
   </div>
 
+  <div class="grafittikey-acquired-overlay" id="grafittikey-acquired-overlay" hidden>
+    <section class="grafittikey-acquired-card" role="dialog" aria-modal="true" aria-labelledby="grafittikey-acquired-title">
+      <p class="grafittikey-acquired-eyebrow">GEGENSTAND ERHALTEN</p>
+      <img class="grafittikey-acquired-image" src="assets/items/Item001.png?v=3" alt="GrafittiKey, ein goldener Schlüssel">
+      <h2 id="grafittikey-acquired-title">GrafittiKey</h2>
+      <p>Der Schlüssel wurde deinem Inventar hinzugefügt.</p>
+      <button class="crossword-primary" id="grafittikey-acquired-close" type="button">Ins Inventar</button>
+    </section>
+  </div>
+
   <div class="crossword-overlay" id="next-riddle-layer" hidden>
     <section class="crossword-dialog crossword-finish-dialog" role="dialog" aria-modal="true" aria-labelledby="next-riddle-title">
       <p class="crossword-eyebrow">DAS NÄCHSTE KAPITEL</p>
@@ -256,7 +266,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=9"></script>
+  <script src="map.js?v=10"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {
@@ -337,6 +347,65 @@
       npcDialogueOptions.append(option);
     }
 
+    const grafittiKeyAcquiredOverlay = document.querySelector("#grafittikey-acquired-overlay");
+    const grafittiKeyAcquiredClose = document.querySelector("#grafittikey-acquired-close");
+    const grafittiKeyPopupSeenKey = "starsite-grafittikey-popup-seen";
+
+    function grantGrafittiKey() {
+      let items = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem("starsite-inventory-items") || "[]");
+        if (Array.isArray(saved)) items = saved;
+      } catch (error) {
+        console.warn("StarSite: Inventar konnte vor der Schlüsselübergabe nicht gelesen werden.", error);
+      }
+
+      if (!items.includes("Item001")) {
+        const addedByInventory = window.StarSiteInventory?.add("Item001") === true;
+        if (!addedByInventory) {
+          items.push("Item001");
+          try {
+            localStorage.setItem("starsite-inventory-items", JSON.stringify(items));
+          } catch (error) {
+            console.error("StarSite: GrafittiKey konnte nicht gespeichert werden.", error);
+          }
+          window.dispatchEvent(new CustomEvent("starsite:inventory-updated", {
+            detail: { itemId: "Item001" }
+          }));
+        }
+      }
+
+      let popupSeen = false;
+      try {
+        popupSeen = localStorage.getItem(grafittiKeyPopupSeenKey) === "true";
+      } catch (error) {
+        console.warn("StarSite: Schlüssel-Anzeige-Status konnte nicht gelesen werden.", error);
+      }
+
+      if (!popupSeen) {
+        grafittiKeyAcquiredOverlay.hidden = false;
+        try {
+          localStorage.setItem(grafittiKeyPopupSeenKey, "true");
+        } catch (error) {
+          console.warn("StarSite: Schlüssel-Anzeige-Status konnte nicht gespeichert werden.", error);
+        }
+        grafittiKeyAcquiredClose.focus();
+      }
+    }
+
+    function closeGrafittiKeyAcquired() {
+      grafittiKeyAcquiredOverlay.hidden = true;
+      document.querySelector("#crossword-next")?.focus();
+    }
+
+    grafittiKeyAcquiredClose.addEventListener("click", closeGrafittiKeyAcquired);
+    grafittiKeyAcquiredOverlay.addEventListener("click", event => {
+      if (event.target === grafittiKeyAcquiredOverlay) closeGrafittiKeyAcquired();
+    });
+    grafittiKeyAcquiredOverlay.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeGrafittiKeyAcquired();
+    });
+
     function renderNpcDialogue(stage, reply = "") {
       npcDialogueOptions.replaceChildren();
 
@@ -375,13 +444,8 @@
         npcDialogueLine.textContent = "Mein erstes Kreuzworträtsel hast du schon gelöst! Möchtest du dich an das nächste wagen?";
         addNpcOption("Zum zweiten Rätsel", openNextRiddle);
       } else {
-        // Restore the reward for legacy saves, showing the pickup only if it is new.
-        const grafittiKeyAdded = window.StarSiteInventory?.add("Item001") === true;
-        if (grafittiKeyAdded) {
-          window.dispatchEvent(new CustomEvent("starsite:item-acquired", {
-            detail: { itemId: "Item001" }
-          }));
-        }
+        // Restore the reward for older saves, and show the pickup once if not yet seen.
+        grantGrafittiKey();
         npcDialogueHeading.textContent = "DREIECK";
         npcDialogueLine.textContent = "Du hast beide Kreuzworträtsel bereits gelöst! Der Schlüssel gehört jetzt dir. Die rechte Tür sollte sich öffnen lassen.";
         addNpcOption("Zurück ins Wohnzimmer", closeNpcDialogue);
@@ -626,8 +690,7 @@
         quote.textContent = "„DAMN GURL bist du gut, kannst du bitte auch das Lösen? dann kriegst die ein Geschenk“";
         continueButton.textContent = "Weiter zum zweiten Rätsel ♡";
       } else {
-        // The second crossword awards the first key exactly once.
-        grafittiKeyAdded = window.StarSiteInventory?.add("Item001") === true;
+        // The second crossword awards GrafittiKey.
         rewardImage.hidden = false;
         successEyebrow.textContent = "RÄTSEL 02 · GELÖST";
         successTitle.textContent = "Auch das zweite Rätsel ist geschafft!";
@@ -639,10 +702,8 @@
       crosswordLayer.hidden = true;
       crosswordSuccessLayer.hidden = false;
       continueButton.focus();
-      if (activeCrosswordId === 2 && grafittiKeyAdded) {
-        window.dispatchEvent(new CustomEvent("starsite:item-acquired", {
-          detail: { itemId: "Item001" }
-        }));
+      if (activeCrosswordId === 2) {
+        grantGrafittiKey();
       }
     }
 
@@ -798,7 +859,6 @@
       activateCrossword(2);
 
       if (isCrosswordCompleted()) {
-        const grafittiKeyAdded = window.StarSiteInventory?.add("Item001") === true;
         document.querySelector("#crossword-reward-image").hidden = false;
         crosswordSuccessLayer.hidden = false;
         document.querySelector("#crossword-success-eyebrow").textContent = "RÄTSEL 02 · BEREITS GELÖST";
@@ -807,11 +867,7 @@
         document.querySelector("#crossword-quote").textContent = "„Wie versprochen, hier ist dein GrafittiKey! Damit kannst du die rechte Tür öffnen.“";
         document.querySelector("#crossword-next").textContent = "Zurück zum Wohnzimmer";
         document.querySelector("#crossword-next").focus();
-        if (grafittiKeyAdded) {
-          window.dispatchEvent(new CustomEvent("starsite:item-acquired", {
-            detail: { itemId: "Item001" }
-          }));
-        }
+        grantGrafittiKey();
         return;
       }
 

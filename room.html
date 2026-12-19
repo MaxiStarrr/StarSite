@@ -616,6 +616,7 @@
       const continueButton = document.querySelector("#crossword-next");
 
       const rewardImage = document.querySelector("#crossword-reward-image");
+      let grafittiKeyAdded = false;
 
       if (activeCrosswordId === 1) {
         rewardImage.hidden = true;
@@ -626,7 +627,7 @@
         continueButton.textContent = "Weiter zum zweiten Rätsel ♡";
       } else {
         // The second crossword awards the first key exactly once.
-        const grafittiKeyAdded = window.StarSiteInventory?.add("Item001") === true;
+        grafittiKeyAdded = window.StarSiteInventory?.add("Item001") === true;
         rewardImage.hidden = false;
         successEyebrow.textContent = "RÄTSEL 02 · GELÖST";
         successTitle.textContent = "Auch das zweite Rätsel ist geschafft!";

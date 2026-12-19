@@ -241,3 +241,101 @@
   #starsite-inventory .inventory-toggle { min-height: 44px; padding: 9px 11px; }
   #starsite-inventory .inventory-panel { padding: 11px; }
 }
+
+
+/* Make the illustrated map icon visible and keep a graceful fallback. */
+#starsite-map .map-icon-wrap {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+#starsite-map .map-icon {
+  display: block;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex: 0 0 36px;
+}
+#starsite-map .map-icon-fallback {
+  font-size: 23px;
+  line-height: 1;
+}
+#starsite-map .map-icon-fallback[hidden] {
+  display: none !important;
+}
+
+/* Item-acquired display */
+.item-acquired-overlay {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(36, 29, 26, .48);
+  backdrop-filter: blur(3px);
+}
+.item-acquired-card {
+  width: min(360px, calc(100vw - 36px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 26px 24px;
+  border: 1px solid #eee3dc;
+  border-radius: 22px;
+  background: #fffaf5;
+  color: #514a48;
+  box-shadow: 0 20px 60px rgba(0,0,0,.24);
+  text-align: center;
+  animation: item-acquired-arrive .22s ease both;
+}
+.item-acquired-eyebrow {
+  margin: 0 0 14px;
+  color: #ad8188;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+.item-acquired-image {
+  display: block;
+  width: 142px;
+  height: 92px;
+  margin: 2px auto 13px;
+  object-fit: contain;
+}
+.item-acquired-title {
+  margin: 0;
+  color: #514a48;
+  font: 400 27px/1.2 Georgia, "Times New Roman", serif;
+}
+.item-acquired-description {
+  margin: 10px 0 20px;
+  color: #897e79;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.item-acquired-close {
+  min-height: 43px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #f2c9cf;
+  color: #684f52;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.item-acquired-close:hover {
+  background: #edbbc4;
+}
+@keyframes item-acquired-arrive {
+  from { opacity: 0; transform: translateY(9px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .item-acquired-card { animation-duration: .01ms !important; }
+}

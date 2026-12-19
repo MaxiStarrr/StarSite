@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#a3a3a3">
   <title>Wohnzimmer Dreieck</title>
-  <link rel="stylesheet" href="map.css?v=6">
+  <link rel="stylesheet" href="map.css?v=7">
   <link rel="stylesheet" href="room.css?v=7">
   <style>
     * { box-sizing: border-box; }
@@ -71,6 +71,7 @@
       box-shadow: 0 4px 14px rgba(0,0,0,.08);
     }
     .back-link:hover { background: #fff; }
+    /* Item and map UI is styled by the shared, cache-busted map.css. */
     .dialogue-layer[hidden] { display: none; }
     .dialogue {
       width: min(100%, 690px);
@@ -255,7 +256,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=8"></script>
+  <script src="map.js?v=9"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {
@@ -307,7 +308,7 @@
 
     rightDoorHotspot.addEventListener("click", () => {
       if (updateRightDoorState()) {
-        showDialogue("Der Schlüssel passt! Die rechte Tür ist jetzt aufgeschlossen. Dahinter wartet ein weiterer Raum, den wir später noch gestalten.");
+        showDialogue("Der GrafittiKey passt! Die rechte Tür ist jetzt aufgeschlossen. Dahinter wartet ein weiterer Raum, den wir später noch gestalten.");
       } else {
         showDialogue(lockedDoorMessage);
       }
@@ -374,9 +375,13 @@
         npcDialogueLine.textContent = "Mein erstes Kreuzworträtsel hast du schon gelöst! Möchtest du dich an das nächste wagen?";
         addNpcOption("Zum zweiten Rätsel", openNextRiddle);
       } else {
-        // Also grant the reward to players who had already completed puzzle 2
-        // before the inventory system was added.
-        window.StarSiteInventory?.add("Item001");
+        // Restore the reward for legacy saves, showing the pickup only if it is new.
+        const grafittiKeyAdded = window.StarSiteInventory?.add("Item001") === true;
+        if (grafittiKeyAdded) {
+          window.dispatchEvent(new CustomEvent("starsite:item-acquired", {
+            detail: { itemId: "Item001" }
+          }));
+        }
         npcDialogueHeading.textContent = "DREIECK";
         npcDialogueLine.textContent = "Du hast beide Kreuzworträtsel bereits gelöst! Der Schlüssel gehört jetzt dir. Die rechte Tür sollte sich öffnen lassen.";
         addNpcOption("Zurück ins Wohnzimmer", closeNpcDialogue);
@@ -621,18 +626,23 @@
         continueButton.textContent = "Weiter zum zweiten Rätsel ♡";
       } else {
         // The second crossword awards the first key exactly once.
-        window.StarSiteInventory?.add("Item001");
+        const grafittiKeyAdded = window.StarSiteInventory?.add("Item001") === true;
         rewardImage.hidden = false;
         successEyebrow.textContent = "RÄTSEL 02 · GELÖST";
         successTitle.textContent = "Auch das zweite Rätsel ist geschafft!";
         quoteSpeaker.textContent = "Dreieck";
-        quote.textContent = "„Wie versprochen, hier ist dein Schlüssel! Damit kannst du die rechte Tür öffnen.“";
+        quote.textContent = "„Wie versprochen, hier ist dein GrafittiKey! Damit kannst du die rechte Tür öffnen.“";
         continueButton.textContent = "Zurück zum Wohnzimmer";
       }
 
       crosswordLayer.hidden = true;
       crosswordSuccessLayer.hidden = false;
       continueButton.focus();
+      if (activeCrosswordId === 2 && grafittiKeyAdded) {
+        window.dispatchEvent(new CustomEvent("starsite:item-acquired", {
+          detail: { itemId: "Item001" }
+        }));
+      }
     }
 
     function onCrosswordInput(input, key) {
@@ -787,15 +797,20 @@
       activateCrossword(2);
 
       if (isCrosswordCompleted()) {
-        window.StarSiteInventory?.add("Item001");
+        const grafittiKeyAdded = window.StarSiteInventory?.add("Item001") === true;
         document.querySelector("#crossword-reward-image").hidden = false;
         crosswordSuccessLayer.hidden = false;
         document.querySelector("#crossword-success-eyebrow").textContent = "RÄTSEL 02 · BEREITS GELÖST";
         document.querySelector("#crossword-success-title").textContent = "Das zweite Rätsel hast du schon geschafft!";
         document.querySelector("#crossword-quote-speaker").textContent = "Dreieck";
-        document.querySelector("#crossword-quote").textContent = "„Wie versprochen, hier ist dein Schlüssel! Damit kannst du die rechte Tür öffnen.“";
+        document.querySelector("#crossword-quote").textContent = "„Wie versprochen, hier ist dein GrafittiKey! Damit kannst du die rechte Tür öffnen.“";
         document.querySelector("#crossword-next").textContent = "Zurück zum Wohnzimmer";
         document.querySelector("#crossword-next").focus();
+        if (grafittiKeyAdded) {
+          window.dispatchEvent(new CustomEvent("starsite:item-acquired", {
+            detail: { itemId: "Item001" }
+          }));
+        }
         return;
       }
 

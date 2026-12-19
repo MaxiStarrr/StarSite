@@ -12,9 +12,9 @@
   const itemCatalog = {
     Item001: {
       id: "Item001",
-      name: "Schlüssel",
-      image: "assets/items/Item001.png",
-      alt: "Goldener Schlüssel"
+      name: "GrafittiKey",
+      image: "assets/items/Item001.png?v=2",
+      alt: "GrafittiKey, goldener Schlüssel"
     },
     Item009: {
       id: "Item009",
@@ -83,7 +83,8 @@
     }
 
     const items = getInventory();
-    if (!items.includes(itemId)) items.push(itemId);
+    if (items.includes(itemId)) return false;
+    items.push(itemId);
 
     try {
       localStorage.setItem(inventoryKey, JSON.stringify(items));
@@ -150,7 +151,73 @@
   renderInventory();
   window.addEventListener("storage", renderInventory);
 
-  const mapIconPath = "assets/items/Item009.png";
+  // A small modal appears only when a genuinely new item is added.
+  function showItemAcquired(itemId) {
+    const itemData = itemCatalog[itemId];
+    if (!itemData) return;
+
+    const existing = document.querySelector("#starsite-item-acquired");
+    if (existing) existing.remove();
+
+    const previousFocus = document.activeElement;
+    const overlay = document.createElement("div");
+    overlay.id = "starsite-item-acquired";
+    overlay.className = "item-acquired-overlay";
+    overlay.setAttribute("role", "presentation");
+
+    const panel = document.createElement("section");
+    panel.className = "item-acquired-card";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "item-acquired-title");
+
+    const eyebrow = document.createElement("p");
+    eyebrow.className = "item-acquired-eyebrow";
+    eyebrow.textContent = "GEGENSTAND ERHALTEN";
+
+    const image = document.createElement("img");
+    image.className = "item-acquired-image";
+    image.src = itemData.image;
+    image.alt = itemData.alt;
+    image.draggable = false;
+
+    const heading = document.createElement("h2");
+    heading.className = "item-acquired-title";
+    heading.id = "item-acquired-title";
+    heading.textContent = itemData.name;
+
+    const description = document.createElement("p");
+    description.className = "item-acquired-description";
+    description.textContent = "Der Gegenstand wurde deinem Inventar hinzugefügt.";
+
+    const close = document.createElement("button");
+    close.className = "item-acquired-close";
+    close.type = "button";
+    close.textContent = "Ins Inventar";
+
+    const dismiss = () => {
+      overlay.remove();
+      if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+    };
+    close.addEventListener("click", dismiss);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) dismiss();
+    });
+    overlay.addEventListener("keydown", event => {
+      if (event.key === "Escape") dismiss();
+    });
+
+    panel.append(eyebrow, image, heading, description, close);
+    overlay.append(panel);
+    body.append(overlay);
+    close.focus();
+  }
+
+  window.addEventListener("starsite:item-acquired", event => {
+    showItemAcquired(event.detail?.itemId);
+  });
+
+  const mapIconPath = "assets/items/Item009.png?v=2";
   let visited = [];
 
   try {
@@ -201,11 +268,34 @@
   toggle.type = "button";
   toggle.setAttribute("aria-expanded", "true");
 
+  const iconWrap = document.createElement("span");
+  iconWrap.className = "map-icon-wrap";
+
   const icon = document.createElement("img");
   icon.className = "map-icon";
   icon.src = mapIconPath;
   icon.alt = "";
+  icon.width = 36;
+  icon.height = 36;
+  icon.loading = "eager";
+  icon.decoding = "async";
   icon.draggable = false;
+  icon.style.cssText = "display:block;width:36px;height:36px;flex:0 0 36px;object-fit:contain;";
+
+  const iconFallback = document.createElement("span");
+  iconFallback.className = "map-icon-fallback";
+  iconFallback.textContent = "🗺️";
+  iconFallback.hidden = true;
+
+  icon.addEventListener("error", () => {
+    icon.hidden = true;
+    iconFallback.hidden = false;
+  });
+  icon.addEventListener("load", () => {
+    icon.hidden = false;
+    iconFallback.hidden = true;
+  });
+  iconWrap.append(icon, iconFallback);
 
   const title = document.createElement("span");
   title.className = "map-title";
@@ -214,7 +304,7 @@
   const count = document.createElement("span");
   count.className = "map-count";
   count.textContent = visited.length + (visited.length === 1 ? " Raum" : " Räume");
-  toggle.append(icon, title, count);
+  toggle.append(iconWrap, title, count);
 
   const panel = document.createElement("div");
   panel.className = "map-panel";

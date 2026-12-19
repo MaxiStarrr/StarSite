@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#a3a3a3">
   <title>Wohnzimmer Dreieck</title>
-  <link rel="stylesheet" href="map.css?v=5">
+  <link rel="stylesheet" href="map.css?v=6">
   <link rel="stylesheet" href="room.css?v=6">
   <style>
     * { box-sizing: border-box; }
@@ -41,6 +41,7 @@
       height: 51.5%;
       clip-path: polygon(0 16%, 100% 0, 100% 87%, 0 100%);
     }
+    .door-right.is-unlocked:hover { background: rgba(255, 224, 135, .12); }
     .door-right {
       left: 91.9%;
       top: 41.5%;
@@ -236,6 +237,7 @@
       <h2 id="crossword-success-title">Na, das ging ja schnell!</h2>
       <p class="crossword-quote-speaker" id="crossword-quote-speaker">Dreieck</p>
       <p class="crossword-quote" id="crossword-quote">„DAMN GURL bist du gut, kannst du bitte auch das Lösen? dann kriegst die ein Geschenk“</p>
+      <img class="crossword-reward-image" id="crossword-reward-image" src="assets/items/Item001.png" alt="Goldener Schlüssel" hidden>
       <div class="crossword-dialog-actions">
         <button class="crossword-primary" id="crossword-next" type="button">Weiter zum nächsten Rätsel <span aria-hidden="true">♡</span></button>
       </div>
@@ -253,7 +255,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=7"></script>
+  <script src="map.js?v=8"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {
@@ -288,8 +290,27 @@
       showDialogue(lockedDoorMessage);
     });
 
-    document.querySelector("#door-right").addEventListener("click", () => {
-      showDialogue(lockedDoorMessage);
+    const rightDoorHotspot = document.querySelector("#door-right");
+
+    function updateRightDoorState() {
+      const unlocked = window.StarSiteInventory?.has("Item001") === true;
+      rightDoorHotspot.classList.toggle("is-unlocked", unlocked);
+      rightDoorHotspot.setAttribute(
+        "aria-label",
+        unlocked ? "Rechte Tür (aufgeschlossen)" : "Rechte, verschlossene Tür"
+      );
+      return unlocked;
+    }
+
+    updateRightDoorState();
+    window.addEventListener("starsite:inventory-updated", updateRightDoorState);
+
+    rightDoorHotspot.addEventListener("click", () => {
+      if (updateRightDoorState()) {
+        showDialogue("Der Schlüssel passt! Die rechte Tür ist jetzt aufgeschlossen. Dahinter wartet ein weiterer Raum, den wir später noch gestalten.");
+      } else {
+        showDialogue(lockedDoorMessage);
+      }
     });
 
     document.querySelector("#window-hotspot").addEventListener("click", () => {
@@ -353,8 +374,11 @@
         npcDialogueLine.textContent = "Mein erstes Kreuzworträtsel hast du schon gelöst! Möchtest du dich an das nächste wagen?";
         addNpcOption("Zum zweiten Rätsel", openNextRiddle);
       } else {
+        // Also grant the reward to players who had already completed puzzle 2
+        // before the inventory system was added.
+        window.StarSiteInventory?.add("Item001");
         npcDialogueHeading.textContent = "DREIECK";
-        npcDialogueLine.textContent = "Du hast beide Kreuzworträtsel bereits gelöst!";
+        npcDialogueLine.textContent = "Du hast beide Kreuzworträtsel bereits gelöst! Der Schlüssel gehört jetzt dir. Die rechte Tür sollte sich öffnen lassen.";
         addNpcOption("Zurück ins Wohnzimmer", closeNpcDialogue);
       }
     }
@@ -586,17 +610,23 @@
       const quote = document.querySelector("#crossword-quote");
       const continueButton = document.querySelector("#crossword-next");
 
+      const rewardImage = document.querySelector("#crossword-reward-image");
+
       if (activeCrosswordId === 1) {
+        rewardImage.hidden = true;
         successEyebrow.textContent = "RÄTSEL 01 · GELÖST";
         successTitle.textContent = "Na, das ging ja schnell!";
         quoteSpeaker.textContent = "Dreieck";
         quote.textContent = "„DAMN GURL bist du gut, kannst du bitte auch das Lösen? dann kriegst die ein Geschenk“";
         continueButton.textContent = "Weiter zum zweiten Rätsel ♡";
       } else {
+        // The second crossword awards the first key exactly once.
+        window.StarSiteInventory?.add("Item001");
+        rewardImage.hidden = false;
         successEyebrow.textContent = "RÄTSEL 02 · GELÖST";
         successTitle.textContent = "Auch das zweite Rätsel ist geschafft!";
-        quoteSpeaker.textContent = "STERNCHEN";
-        quote.textContent = "Alle elf Wörter sind richtig. Das zweite Rätsel ist abgeschlossen.";
+        quoteSpeaker.textContent = "Dreieck";
+        quote.textContent = "„Wie versprochen, hier ist dein Schlüssel! Damit kannst du die rechte Tür öffnen.“";
         continueButton.textContent = "Zurück zum Wohnzimmer";
       }
 
@@ -757,11 +787,13 @@
       activateCrossword(2);
 
       if (isCrosswordCompleted()) {
+        window.StarSiteInventory?.add("Item001");
+        document.querySelector("#crossword-reward-image").hidden = false;
         crosswordSuccessLayer.hidden = false;
         document.querySelector("#crossword-success-eyebrow").textContent = "RÄTSEL 02 · BEREITS GELÖST";
         document.querySelector("#crossword-success-title").textContent = "Das zweite Rätsel hast du schon geschafft!";
-        document.querySelector("#crossword-quote-speaker").textContent = "STERNCHEN";
-        document.querySelector("#crossword-quote").textContent = "Alle elf Wörter sind bereits richtig gelöst.";
+        document.querySelector("#crossword-quote-speaker").textContent = "Dreieck";
+        document.querySelector("#crossword-quote").textContent = "„Wie versprochen, hier ist dein Schlüssel! Damit kannst du die rechte Tür öffnen.“";
         document.querySelector("#crossword-next").textContent = "Zurück zum Wohnzimmer";
         document.querySelector("#crossword-next").focus();
         return;

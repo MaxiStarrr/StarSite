@@ -6,6 +6,151 @@
 
   const roomsKey = "starsite-visited-rooms";
   const unlockedKey = "starsite-map-unlocked";
+  const inventoryKey = "starsite-inventory-items";
+
+  // Stable item IDs: future sprites can be added here without changing existing IDs.
+  const itemCatalog = {
+    Item001: {
+      id: "Item001",
+      name: "Schlüssel",
+      image: "assets/items/Item001.png",
+      alt: "Goldener Schlüssel"
+    },
+    Item009: {
+      id: "Item009",
+      name: "Karte",
+      image: "assets/items/Item009.png",
+      alt: "Gefaltete Karte"
+    }
+  };
+
+  function getInventory() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(inventoryKey) || "[]");
+      if (!Array.isArray(saved)) return [];
+      return [...new Set(saved.filter(id => Object.prototype.hasOwnProperty.call(itemCatalog, id)))];
+    } catch (error) {
+      console.warn("StarSite: Inventar konnte nicht gelesen werden.", error);
+      return [];
+    }
+  }
+
+  function hasInventoryItem(itemId) {
+    return getInventory().includes(itemId);
+  }
+
+  function renderInventory() {
+    const count = document.querySelector("#inventory-count");
+    const list = document.querySelector("#inventory-items");
+    if (!count || !list) return;
+
+    const items = getInventory();
+    count.textContent = String(items.length);
+    list.replaceChildren();
+
+    if (items.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "inventory-empty";
+      empty.textContent = "Hier ist noch alles leer. Entdeckte Gegenstände erscheinen hier.";
+      list.append(empty);
+      return;
+    }
+
+    items.forEach(itemId => {
+      const itemData = itemCatalog[itemId];
+      const card = document.createElement("div");
+      card.className = "inventory-item-card";
+      const image = document.createElement("img");
+      image.className = "inventory-item-image";
+      image.src = itemData.image;
+      image.alt = itemData.alt;
+      image.draggable = false;
+      const name = document.createElement("span");
+      name.className = "inventory-item-name";
+      name.textContent = itemData.name;
+      const id = document.createElement("span");
+      id.className = "inventory-item-id";
+      id.textContent = itemData.id;
+      card.append(image, name, id);
+      list.append(card);
+    });
+  }
+
+  function addInventoryItem(itemId) {
+    if (!Object.prototype.hasOwnProperty.call(itemCatalog, itemId)) {
+      console.warn("StarSite: Unbekannte Item-ID:", itemId);
+      return false;
+    }
+
+    const items = getInventory();
+    if (!items.includes(itemId)) items.push(itemId);
+
+    try {
+      localStorage.setItem(inventoryKey, JSON.stringify(items));
+    } catch (error) {
+      console.warn("StarSite: Gegenstand konnte nicht gespeichert werden.", error);
+      return false;
+    }
+
+    renderInventory();
+    window.dispatchEvent(new CustomEvent("starsite:inventory-updated", {
+      detail: { itemId }
+    }));
+    return true;
+  }
+
+  // This small API is used by room interactions to award items and check keys.
+  window.StarSiteInventory = {
+    add: addInventoryItem,
+    has: hasInventoryItem,
+    list: getInventory
+  };
+
+  const inventory = document.createElement("aside");
+  inventory.id = "starsite-inventory";
+  inventory.setAttribute("aria-label", "Inventar");
+
+  const inventoryPanel = document.createElement("div");
+  inventoryPanel.className = "inventory-panel";
+  inventoryPanel.hidden = true;
+
+  const inventoryHeading = document.createElement("p");
+  inventoryHeading.className = "inventory-heading";
+  inventoryHeading.textContent = "DEINE GEGENSTÄNDE";
+
+  const inventoryItems = document.createElement("div");
+  inventoryItems.className = "inventory-items";
+  inventoryItems.id = "inventory-items";
+
+  inventoryPanel.append(inventoryHeading, inventoryItems);
+
+  const inventoryToggle = document.createElement("button");
+  inventoryToggle.className = "inventory-toggle";
+  inventoryToggle.type = "button";
+  inventoryToggle.setAttribute("aria-expanded", "false");
+  inventoryToggle.setAttribute("aria-controls", "inventory-items");
+
+  const inventoryTitle = document.createElement("span");
+  inventoryTitle.className = "inventory-title";
+  inventoryTitle.textContent = "Inventar";
+
+  const inventoryCount = document.createElement("span");
+  inventoryCount.className = "inventory-count";
+  inventoryCount.id = "inventory-count";
+
+  inventoryToggle.append(inventoryTitle, inventoryCount);
+  inventoryToggle.addEventListener("click", () => {
+    const isOpen = inventoryToggle.getAttribute("aria-expanded") === "true";
+    inventoryToggle.setAttribute("aria-expanded", String(!isOpen));
+    inventoryPanel.hidden = isOpen;
+  });
+
+  inventory.append(inventoryPanel, inventoryToggle);
+  body.append(inventory);
+  renderInventory();
+  window.addEventListener("storage", renderInventory);
+
+  const mapIconPath = "assets/items/Item009.png";
   let visited = [];
 
   try {
@@ -56,12 +201,20 @@
   toggle.type = "button";
   toggle.setAttribute("aria-expanded", "true");
 
+  const icon = document.createElement("img");
+  icon.className = "map-icon";
+  icon.src = mapIconPath;
+  icon.alt = "";
+  icon.draggable = false;
+
   const title = document.createElement("span");
-  title.textContent = "🗺️ Deine Karte";
+  title.className = "map-title";
+  title.textContent = "Deine Karte";
+
   const count = document.createElement("span");
   count.className = "map-count";
   count.textContent = visited.length + (visited.length === 1 ? " Raum" : " Räume");
-  toggle.append(title, count);
+  toggle.append(icon, title, count);
 
   const panel = document.createElement("div");
   panel.className = "map-panel";

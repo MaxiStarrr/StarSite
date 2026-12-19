@@ -213,7 +213,7 @@
     close.focus();
   }
 
-  const mapIconPath = new URL("assets/items/Item009.png?v=12", document.baseURI).href;
+  const mapIconPath = new URL("assets/items/Item009.png?v=13", document.baseURI).href;
   let visited = [];
 
   try {

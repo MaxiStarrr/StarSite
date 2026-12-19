@@ -193,6 +193,11 @@
           if (key && key.startsWith("starsite-")) progressKeys.push(key);
         }
         progressKeys.forEach((key) => localStorage.removeItem(key));
+
+        nameInput.value = "";
+        error.textContent = "Alles wurde zurückgesetzt. Gib jetzt deinen Namen ein, um von vorne zu beginnen.";
+        nameInput.focus();
+        return;
       }
 
       // Der Name bleibt auf diesem Gerät und in diesem Browser gespeichert.

@@ -142,6 +142,7 @@
       <button class="hotspot door-left" id="door-left" type="button" aria-label="Linke, verschlossene Tür"></button>
       <button class="hotspot door-right" id="door-right" type="button" aria-label="Rechte, verschlossene Tür"></button>
       <button class="hotspot window-hotspot" id="window-hotspot" type="button" aria-label="Gitterfenster untersuchen"></button>
+      <button class="hotspot npc-hotspot" id="npc-hotspot" type="button" aria-label="Mit dem Dreieck auf dem Sofa sprechen"></button>
     </div>
   </main>
 
@@ -160,6 +161,24 @@
       <div class="dialogue-actions">
         <button class="dialogue-close" id="dialogue-close" type="button">Weiter</button>
       </div>
+    </section>
+  </div>
+
+  <div class="npc-dialogue-layer" id="npc-dialogue-layer" hidden>
+    <section
+      class="npc-dialogue"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="npc-dialogue-heading"
+      aria-describedby="npc-dialogue-line"
+    >
+      <img class="npc-dialogue-art" src="assets/dialog1.PNG" alt="" draggable="false">
+      <div class="npc-dialogue-content">
+        <p class="npc-dialogue-heading" id="npc-dialogue-heading">GESPRÄCH</p>
+        <p class="npc-dialogue-line" id="npc-dialogue-line">Was möchtest du fragen?</p>
+        <div class="npc-dialogue-options" id="npc-dialogue-options"></div>
+      </div>
+      <button class="npc-dialogue-dismiss" id="npc-dialogue-dismiss" type="button" aria-label="Dialog schließen">×</button>
     </section>
   </div>
 
@@ -204,6 +223,83 @@
 
     document.querySelector("#window-hotspot").addEventListener("click", () => {
       showDialogue("Ducja gibt sich zu viel mühe um diese Geschenke zu klauen, GRRR");
+    });
+
+    // The NPC is already drawn into haus1.png. This transparent hotspot makes
+    // the existing character clickable without adding a second sprite.
+    const npcHotspot = document.querySelector("#npc-hotspot");
+    const npcDialogueLayer = document.querySelector("#npc-dialogue-layer");
+    const npcDialogueHeading = document.querySelector("#npc-dialogue-heading");
+    const npcDialogueLine = document.querySelector("#npc-dialogue-line");
+    const npcDialogueOptions = document.querySelector("#npc-dialogue-options");
+    const npcDialogueDismiss = document.querySelector("#npc-dialogue-dismiss");
+    let lastNpcFocusedElement = null;
+
+    function addNpcOption(label, action) {
+      const option = document.createElement("button");
+      option.className = "npc-dialogue-option";
+      option.type = "button";
+      option.textContent = label;
+      option.addEventListener("click", action);
+      npcDialogueOptions.append(option);
+    }
+
+    function renderNpcDialogue(stage, reply = "") {
+      npcDialogueOptions.replaceChildren();
+
+      if (stage === "choices") {
+        npcDialogueHeading.textContent = "GESPRÄCH";
+        npcDialogueLine.textContent = "Was möchtest du fragen?";
+        addNpcOption("Hey, hast du eine Katze hier entlanglaufen sehen?", () => {
+          renderNpcDialogue("reply", "Tut mir leid, jedoch waren meine Augen hier ran gebunden.");
+        });
+        addNpcOption("Was machst du in meinem Haus?", () => {
+          renderNpcDialogue("reply", "Siehst du es nicht? Ich mache ein Kreuzworträtsel? Jedoch komme ich nicht weiter...");
+        });
+        return;
+      }
+
+      if (stage === "reply") {
+        npcDialogueHeading.textContent = "DREIECK";
+        npcDialogueLine.textContent = reply;
+        addNpcOption("Weiter", () => renderNpcDialogue("offer"));
+        return;
+      }
+
+      if (stage === "offer") {
+        npcDialogueHeading.textContent = "STERNCHEN";
+        npcDialogueLine.textContent = "Kann ich dir helfen?";
+        addNpcOption("Zum Kreuzworträtsel", () => renderNpcDialogue("crossword"));
+        return;
+      }
+
+      npcDialogueHeading.textContent = "KREUZWORTRÄTSEL";
+      npcDialogueLine.textContent = "Hier beginnt das Kreuzworträtsel. Das Spielfeld und die Hinweise ergänzen wir als Nächstes.";
+      addNpcOption("Zurück ins Wohnzimmer", closeNpcDialogue);
+    }
+
+    function openNpcDialogue() {
+      lastNpcFocusedElement = document.activeElement;
+      renderNpcDialogue("choices");
+      npcDialogueLayer.hidden = false;
+      scene.inert = true;
+      npcDialogueDismiss.focus();
+    }
+
+    function closeNpcDialogue() {
+      npcDialogueLayer.hidden = true;
+      scene.inert = false;
+      const focusTarget = lastNpcFocusedElement || npcHotspot;
+      if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
+    }
+
+    npcHotspot.addEventListener("click", openNpcDialogue);
+    npcDialogueDismiss.addEventListener("click", closeNpcDialogue);
+    npcDialogueLayer.addEventListener("click", (event) => {
+      if (event.target === npcDialogueLayer) closeNpcDialogue();
+    });
+    npcDialogueLayer.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeNpcDialogue();
     });
 
     dialogueClose.addEventListener("click", closeDialogue);

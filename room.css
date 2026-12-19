@@ -82,3 +82,181 @@ body {
     width: calc(100vw - 20px);
   }
 }
+
+
+/* Click target for the triangle character already drawn into the room artwork. */
+.npc-hotspot {
+  left: 56.5%;
+  top: 43.5%;
+  width: 14.5%;
+  height: 52%;
+  clip-path: polygon(
+    50% 0,
+    100% 29%,
+    90% 47%,
+    94% 74%,
+    79% 100%,
+    22% 100%,
+    25% 80%,
+    7% 78%,
+    10% 47%,
+    0 39%
+  );
+}
+
+/* The uploaded artwork supplies the left-hand character and the warm backdrop.
+   Text and choices are laid over the deliberately empty right-hand area. */
+.npc-dialogue-layer {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(32, 27, 21, .58);
+  backdrop-filter: blur(2px);
+}
+
+.npc-dialogue-layer[hidden] {
+  display: none;
+}
+
+.npc-dialogue {
+  position: relative;
+  width: min(1100px, 94vw, calc(86svh * 1.439));
+  aspect-ratio: 2360 / 1640;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .34);
+  background: #a28d5a;
+}
+
+.npc-dialogue-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+
+.npc-dialogue-content {
+  position: absolute;
+  top: 13%;
+  left: 46%;
+  width: 50%;
+  height: 76%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 1.25vw, 18px);
+  padding: clamp(10px, 2vw, 25px);
+  color: #382d20;
+}
+
+.npc-dialogue-heading {
+  margin: 0;
+  color: rgba(56, 45, 32, .68);
+  font-size: clamp(9px, 1.05vw, 13px);
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.npc-dialogue-line {
+  margin: 0;
+  color: #30271d;
+  font: clamp(13px, 1.7vw, 21px)/1.45 Georgia, "Times New Roman", serif;
+  white-space: pre-wrap;
+}
+
+.npc-dialogue-options {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(7px, 1vw, 13px);
+  width: 100%;
+}
+
+.npc-dialogue-option {
+  width: 100%;
+  min-height: 42px;
+  padding: clamp(8px, 1.2vw, 14px) clamp(10px, 1.5vw, 18px);
+  border: 2px solid rgba(56, 45, 32, .54);
+  border-radius: 12px;
+  background: rgba(255, 246, 222, .88);
+  color: #382d20;
+  font: 600 clamp(11px, 1.25vw, 15px)/1.4 ui-rounded, "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease, border-color .16s ease;
+}
+
+.npc-dialogue-option:hover {
+  background: rgba(255, 252, 240, .97);
+  border-color: rgba(56, 45, 32, .85);
+  transform: translateY(-1px);
+}
+
+.npc-dialogue-option:focus-visible,
+.npc-dialogue-dismiss:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.npc-dialogue-dismiss {
+  position: absolute;
+  top: 2.5%;
+  right: 2%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(56, 45, 32, .5);
+  border-radius: 50%;
+  background: rgba(255, 246, 222, .8);
+  color: #382d20;
+  font: 24px/1 ui-rounded, "Avenir Next", Avenir, sans-serif;
+  cursor: pointer;
+}
+
+.npc-dialogue-dismiss:hover {
+  background: rgba(255, 252, 240, .98);
+}
+
+@media (max-width: 600px) {
+  .npc-dialogue-layer {
+    padding: 10px;
+  }
+
+  .npc-dialogue {
+    width: 96vw;
+    max-width: 460px;
+  }
+
+  .npc-dialogue-content {
+    top: 10%;
+    left: 44%;
+    width: 54%;
+    height: 80%;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .npc-dialogue-option {
+    min-height: 34px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .npc-dialogue-line {
+    font-size: 12px;
+  }
+
+  .npc-dialogue-dismiss {
+    width: 27px;
+    height: 27px;
+    font-size: 19px;
+  }
+}

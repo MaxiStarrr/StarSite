@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#a3a3a3">
   <title>Wohnzimmer Dreieck</title>
   <link rel="stylesheet" href="map.css?v=5">
-  <link rel="stylesheet" href="room.css?v=4">
+  <link rel="stylesheet" href="room.css?v=5">
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
@@ -182,6 +182,77 @@
     </section>
   </div>
 
+  <div class="crossword-overlay" id="crossword-rules-layer" hidden>
+    <section class="crossword-dialog crossword-rules-dialog" role="dialog" aria-modal="true" aria-labelledby="crossword-rules-title">
+      <button class="crossword-close" id="crossword-rules-close" type="button" aria-label="Zurück zum Gespräch">×</button>
+      <p class="crossword-eyebrow">RÄTSEL 01 · DIE ERSTE AUFGABE</p>
+      <h2 id="crossword-rules-title">Ein paar Regeln, bevor es losgeht</h2>
+      <p class="crossword-intro">Das Dreieck steckt bei seinem Kreuzworträtsel fest. Hilf ihm, alle sieben Wörter zu finden!</p>
+      <ol class="crossword-rules-list">
+        <li><strong>Wähle einen Hinweis.</strong> Klicke rechts auf einen Hinweis oder direkt auf ein nummeriertes Kästchen. Das zugehörige Wort wird markiert.</li>
+        <li><strong>Schreibe Buchstabe für Buchstabe.</strong> Nach jeder Eingabe springt der Cursor zum nächsten Kästchen. Gekreuzte Wörter teilen sich denselben Buchstaben.</li>
+        <li><strong>Groß oder klein ist egal.</strong> Beide Schreibweisen werden akzeptiert.</li>
+        <li><strong>Du darfst einen Tipp nehmen.</strong> Der Tipp-Button unten links füllt ein zufälliges leeres oder falsches Kästchen aus. Richtige Buchstaben bleiben unangetastet.</li>
+        <li><strong>Dein Erfolg wird gespeichert.</strong> Sobald alle Buchstaben stimmen, ist Rätsel 1 dauerhaft auf diesem Gerät gelöst. Du musst es später nicht wiederholen.</li>
+      </ol>
+      <div class="crossword-dialog-actions">
+        <button class="crossword-primary" id="crossword-start" type="button">Rätsel starten <span aria-hidden="true">♡</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="crossword-overlay" id="crossword-layer" hidden>
+    <section class="crossword-dialog crossword-game-dialog" role="dialog" aria-modal="true" aria-labelledby="crossword-title">
+      <header class="crossword-header">
+        <div>
+          <p class="crossword-eyebrow">DAS ERSTE KREUZWORTRÄTSEL</p>
+          <h2 id="crossword-title">Hilf dem Dreieck!</h2>
+          <p class="crossword-subtitle">Sieben Hinweise. Ein Lösungswort pro Hinweis.</p>
+        </div>
+        <button class="crossword-close" id="crossword-game-close" type="button" aria-label="Zum Gespräch zurück">×</button>
+      </header>
+      <div class="crossword-layout">
+        <section class="crossword-board-column" aria-label="Kreuzworträtsel-Spielfeld">
+          <div class="crossword-grid-scroll">
+            <div class="crossword-grid" id="crossword-grid" role="group" aria-label="Kreuzworträtsel mit 7 Wörtern"></div>
+          </div>
+          <div class="crossword-controls">
+            <button class="crossword-hint-button" id="crossword-hint" type="button">✦ Tipp</button>
+            <p class="crossword-feedback" id="crossword-feedback" aria-live="polite">Wähle einen Hinweis und fülle die Kästchen aus.</p>
+          </div>
+        </section>
+        <aside class="crossword-clue-panel" aria-label="Hinweise">
+          <p class="crossword-clue-heading">HINWEISE</p>
+          <div class="crossword-clue-list" id="crossword-clue-list"></div>
+        </aside>
+      </div>
+      <p class="crossword-save-note">Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.</p>
+    </section>
+  </div>
+
+  <div class="crossword-overlay" id="crossword-success-layer" hidden>
+    <section class="crossword-dialog crossword-finish-dialog" role="dialog" aria-modal="true" aria-labelledby="crossword-success-title">
+      <p class="crossword-eyebrow">RÄTSEL 01 · GELÖST</p>
+      <h2 id="crossword-success-title">Na, das ging ja schnell!</h2>
+      <p class="crossword-quote-speaker">Dreieck</p>
+      <p class="crossword-quote">„DAMN GURL bist du gut, kannst du bitte auch das Lösen? dann kriegst die ein Geschenk“</p>
+      <div class="crossword-dialog-actions">
+        <button class="crossword-primary" id="crossword-next" type="button">Weiter zum nächsten Rätsel <span aria-hidden="true">♡</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="crossword-overlay" id="next-riddle-layer" hidden>
+    <section class="crossword-dialog crossword-finish-dialog" role="dialog" aria-modal="true" aria-labelledby="next-riddle-title">
+      <p class="crossword-eyebrow">DAS NÄCHSTE KAPITEL</p>
+      <h2 id="next-riddle-title">Rätsel 02</h2>
+      <p class="crossword-intro">Das nächste Rätsel wartet hier auf dich. Sobald seine Zeichnung und Hinweise fertig sind, geht es an dieser Stelle weiter.</p>
+      <div class="crossword-dialog-actions">
+        <button class="crossword-primary" id="next-riddle-back" type="button">Zurück ins Wohnzimmer</button>
+      </div>
+    </section>
+  </div>
+
   <script src="map.js?v=7"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
@@ -273,9 +344,14 @@
         return;
       }
 
-      npcDialogueHeading.textContent = "KREUZWORTRÄTSEL";
-      npcDialogueLine.textContent = "Hier beginnt das Kreuzworträtsel. Das Spielfeld und die Hinweise ergänzen wir als Nächstes.";
-      addNpcOption("Zurück ins Wohnzimmer", closeNpcDialogue);
+      if (isCrosswordCompleted()) {
+        npcDialogueHeading.textContent = "DREIECK";
+        npcDialogueLine.textContent = "Du hast mein Kreuzworträtsel schon gelöst! Das nächste Rätsel wartet auf dich.";
+        addNpcOption("Zum nächsten Rätsel", openNextRiddle);
+      } else {
+        npcDialogueLayer.hidden = true;
+        openCrosswordRules();
+      }
     }
 
     function openNpcDialogue() {
@@ -292,6 +368,363 @@
       const focusTarget = lastNpcFocusedElement || npcHotspot;
       if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
     }
+
+    // Crossword 1 uses one shared input for every crossing square.
+    // Sigma starts one square lower so its M crosses TOMNOOK on M.
+    const crosswordWords = [
+      { id: 1, direction: "down", clue: "Lass mal Pizza ohne ___ machen.", answer: "NUDELN", row: 0, col: 4 },
+      { id: 2, direction: "across", clue: "Die Sportart, die Maxi gemacht hatte.", answer: "VOLLEYBALL", row: 3, col: 0 },
+      { id: 3, direction: "down", clue: "Eine Serie, in der zwei „Straight“ Boys den Namen des anderen herausfinden müssen. Äpfel liebende Götter sind auch dabei.", answer: "DEATHNOTE", row: 1, col: 11 },
+      { id: 4, direction: "down", clue: "Spitzname „Kill“.", answer: "KILLUA", row: 1, col: 8 },
+      { id: 5, direction: "across", clue: "Ein kapitalistischer Racoon.", answer: "TOMNOOK", row: 8, col: 11 },
+      { id: 6, direction: "down", clue: "Besser als Alpha ist ... (Tipp: Mathe hat das selbe Wort auch mal benutzt).", answer: "SIGMA", row: 5, col: 13 },
+      { id: 7, direction: "across", clue: "Sollte man in der Bahn treten.", answer: "KINDER", row: 1, col: 8 }
+    ];
+    const crosswordRows = 10;
+    const crosswordCols = 18;
+    const crosswordProgressKey = "starsite-crossword-1-progress";
+    const crosswordCompleteKey = "starsite-crossword-1-complete";
+    const crosswordRulesLayer = document.querySelector("#crossword-rules-layer");
+    const crosswordLayer = document.querySelector("#crossword-layer");
+    const crosswordSuccessLayer = document.querySelector("#crossword-success-layer");
+    const nextRiddleLayer = document.querySelector("#next-riddle-layer");
+    const crosswordGrid = document.querySelector("#crossword-grid");
+    const crosswordClueList = document.querySelector("#crossword-clue-list");
+    const crosswordFeedback = document.querySelector("#crossword-feedback");
+    const crosswordInputs = new Map();
+    const crosswordCells = new Map();
+    const crosswordStarts = new Map();
+    let activeCrosswordWord = 2;
+    let crosswordBuilt = false;
+    let crosswordIsFinishing = false;
+    let savedCrosswordProgress = {};
+
+    function isCrosswordCompleted() {
+      try {
+        return localStorage.getItem(crosswordCompleteKey) === "true";
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function getCrosswordProgress() {
+      try {
+        const value = JSON.parse(localStorage.getItem(crosswordProgressKey) || "{}");
+        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveCrosswordProgress() {
+      const progress = {};
+      crosswordInputs.forEach((input, key) => {
+        if (input.value) progress[key] = input.value.toUpperCase();
+      });
+      try {
+        localStorage.setItem(crosswordProgressKey, JSON.stringify(progress));
+      } catch (error) {
+        crosswordFeedback.textContent = "Dein Browser konnte den Fortschritt nicht speichern.";
+      }
+    }
+
+    function crosswordWordCells(word) {
+      return Array.from({ length: word.answer.length }, (_, index) => ({
+        row: word.row + (word.direction === "down" ? index : 0),
+        col: word.col + (word.direction === "across" ? index : 0)
+      }));
+    }
+
+    function prepareCrosswordData() {
+      crosswordCells.clear();
+      crosswordStarts.clear();
+      crosswordWords.forEach((word) => {
+        const startKey = word.row + "," + word.col;
+        if (!crosswordStarts.has(startKey)) crosswordStarts.set(startKey, []);
+        crosswordStarts.get(startKey).push(word.id);
+
+        crosswordWordCells(word).forEach(({ row, col }, index) => {
+          const key = row + "," + col;
+          const letter = word.answer[index];
+          const cell = crosswordCells.get(key) || { letter, words: [] };
+          if (cell.letter !== letter) throw new Error("Widersprüchliche Kreuzung im Kreuzworträtsel bei " + key + ".");
+          cell.words.push(word.id);
+          crosswordCells.set(key, cell);
+        });
+      });
+    }
+
+    function renderCrosswordSelection() {
+      crosswordInputs.forEach((input, key) => {
+        const cell = crosswordCells.get(key);
+        input.parentElement.classList.toggle("is-active", cell.words.includes(activeCrosswordWord));
+      });
+      crosswordClueList.querySelectorAll(".crossword-clue").forEach((button) => {
+        const active = Number(button.dataset.wordId) === activeCrosswordWord;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    function selectCrosswordWord(wordId, shouldFocus = false) {
+      activeCrosswordWord = wordId;
+      renderCrosswordSelection();
+      if (shouldFocus) {
+        const word = crosswordWords.find(item => item.id === wordId);
+        if (!word) return;
+        const cells = crosswordWordCells(word);
+        const firstOpen = cells.find(({ row, col }) => {
+          const key = row + "," + col;
+          return crosswordInputs.get(key).value.toUpperCase() !== crosswordCells.get(key).letter;
+        }) || cells[0];
+        crosswordInputs.get(firstOpen.row + "," + firstOpen.col).focus();
+      }
+    }
+
+    function focusNextCrosswordCell(currentKey, backwards = false) {
+      const word = crosswordWords.find(item => item.id === activeCrosswordWord);
+      if (!word) return;
+      const cells = crosswordWordCells(word);
+      const currentIndex = cells.findIndex(({ row, col }) => row + "," + col === currentKey);
+      const nextIndex = currentIndex + (backwards ? -1 : 1);
+      if (nextIndex < 0 || nextIndex >= cells.length) return;
+      const next = cells[nextIndex];
+      crosswordInputs.get(next.row + "," + next.col).focus();
+    }
+
+    function updateCrosswordCellStates() {
+      crosswordInputs.forEach((input, key) => {
+        const expected = crosswordCells.get(key).letter;
+        const value = input.value.toUpperCase();
+        input.parentElement.classList.toggle("is-correct", value === expected);
+        input.parentElement.classList.toggle("is-wrong", value.length > 0 && value !== expected);
+        input.setAttribute("aria-invalid", String(value.length > 0 && value !== expected));
+      });
+      const remaining = Array.from(crosswordInputs.entries()).filter(([key, input]) =>
+        input.value.toUpperCase() !== crosswordCells.get(key).letter
+      ).length;
+      if (remaining > 0) {
+        crosswordFeedback.textContent = remaining === 1
+          ? "Nur noch ein Kästchen fehlt oder ist noch nicht richtig."
+          : "Noch " + remaining + " Kästchen fehlen oder sind noch nicht richtig.";
+      }
+      return remaining === 0;
+    }
+
+    function finishCrossword() {
+      if (crosswordIsFinishing || isCrosswordCompleted()) return;
+      crosswordIsFinishing = true;
+      try {
+        localStorage.setItem(crosswordCompleteKey, "true");
+        localStorage.removeItem(crosswordProgressKey);
+      } catch (error) {
+        crosswordFeedback.textContent = "Das Rätsel ist gelöst, aber dein Browser konnte den Erfolg nicht speichern.";
+      }
+      crosswordLayer.hidden = true;
+      crosswordSuccessLayer.hidden = false;
+      document.querySelector("#crossword-next").focus();
+    }
+
+    function onCrosswordInput(input, key) {
+      input.value = input.value.toLocaleUpperCase("de-DE").replace(/[^A-ZÄÖÜ]/g, "").slice(0, 1);
+      saveCrosswordProgress();
+      const solved = updateCrosswordCellStates();
+      if (solved) {
+        finishCrossword();
+        return;
+      }
+      if (input.value) focusNextCrosswordCell(key);
+    }
+
+    function buildCrossword() {
+      if (crosswordBuilt) return;
+      prepareCrosswordData();
+      savedCrosswordProgress = getCrosswordProgress();
+      crosswordGrid.replaceChildren();
+      crosswordClueList.replaceChildren();
+      crosswordGrid.style.gridTemplateColumns = "repeat(" + crosswordCols + ", var(--crossword-cell-size))";
+      crosswordGrid.style.gridTemplateRows = "repeat(" + crosswordRows + ", var(--crossword-cell-size))";
+
+      for (let row = 0; row < crosswordRows; row++) {
+        for (let col = 0; col < crosswordCols; col++) {
+          const key = row + "," + col;
+          const cellData = crosswordCells.get(key);
+          const cell = document.createElement("div");
+          cell.className = "crossword-cell";
+
+          if (cellData) {
+            const startNumbers = crosswordStarts.get(key);
+            if (startNumbers) {
+              const number = document.createElement("span");
+              number.className = "crossword-number";
+              number.textContent = startNumbers.join("·");
+              cell.append(number);
+            }
+            const input = document.createElement("input");
+            input.type = "text";
+            input.maxLength = 1;
+            input.autocomplete = "off";
+            input.autocapitalize = "characters";
+            input.spellcheck = false;
+            input.inputMode = "text";
+            input.setAttribute("aria-label", "Kreuzworträtsel, Zeile " + (row + 1) + ", Spalte " + (col + 1));
+            input.value = typeof savedCrosswordProgress[key] === "string"
+              ? savedCrosswordProgress[key].toLocaleUpperCase("de-DE").slice(0, 1)
+              : "";
+            input.addEventListener("focus", () => {
+              if (!cellData.words.includes(activeCrosswordWord)) {
+                selectCrosswordWord(cellData.words[0], false);
+              } else {
+                renderCrosswordSelection();
+              }
+            });
+            input.addEventListener("click", () => {
+              if (cellData.words.length > 1) {
+                const currentIndex = cellData.words.indexOf(activeCrosswordWord);
+                if (currentIndex >= 0) {
+                  selectCrosswordWord(cellData.words[(currentIndex + 1) % cellData.words.length], false);
+                }
+              }
+            });
+            input.addEventListener("input", () => onCrosswordInput(input, key));
+            input.addEventListener("keydown", (event) => {
+              const word = crosswordWords.find(item => item.id === activeCrosswordWord);
+              if (event.key === "Backspace" && !input.value) {
+                event.preventDefault();
+                focusNextCrosswordCell(key, true);
+              } else if (event.key === "ArrowRight" && word && word.direction === "across") {
+                event.preventDefault();
+                focusNextCrosswordCell(key);
+              } else if (event.key === "ArrowLeft" && word && word.direction === "across") {
+                event.preventDefault();
+                focusNextCrosswordCell(key, true);
+              } else if (event.key === "ArrowDown" && word && word.direction === "down") {
+                event.preventDefault();
+                focusNextCrosswordCell(key);
+              } else if (event.key === "ArrowUp" && word && word.direction === "down") {
+                event.preventDefault();
+                focusNextCrosswordCell(key, true);
+              }
+            });
+            cell.append(input);
+            crosswordInputs.set(key, input);
+          } else {
+            cell.classList.add("is-block");
+            cell.setAttribute("aria-hidden", "true");
+          }
+          crosswordGrid.append(cell);
+        }
+      }
+
+      crosswordWords.forEach((word) => {
+        const button = document.createElement("button");
+        button.className = "crossword-clue";
+        button.type = "button";
+        button.dataset.wordId = String(word.id);
+        button.setAttribute("aria-pressed", "false");
+        const number = document.createElement("span");
+        number.className = "crossword-clue-number";
+        number.textContent = word.id + " " + (word.direction === "across" ? "→" : "↓");
+        const text = document.createElement("span");
+        text.className = "crossword-clue-text";
+        text.textContent = word.clue;
+        button.append(number, text);
+        button.addEventListener("click", () => selectCrosswordWord(word.id, true));
+        crosswordClueList.append(button);
+      });
+
+      crosswordBuilt = true;
+      selectCrosswordWord(activeCrosswordWord, false);
+      updateCrosswordCellStates();
+    }
+
+    function openCrosswordRules() {
+      if (isCrosswordCompleted()) {
+        openNextRiddle();
+        return;
+      }
+      buildCrossword();
+      crosswordRulesLayer.hidden = false;
+      document.querySelector("#crossword-start").focus();
+    }
+
+    function closeCrosswordRules() {
+      crosswordRulesLayer.hidden = true;
+      npcDialogueLayer.hidden = false;
+      renderNpcDialogue("offer");
+      npcDialogueDismiss.focus();
+    }
+
+    function startCrossword() {
+      crosswordRulesLayer.hidden = true;
+      crosswordLayer.hidden = false;
+      document.querySelector("#crossword-game-close").focus();
+    }
+
+    function closeCrossword() {
+      crosswordLayer.hidden = true;
+      npcDialogueLayer.hidden = false;
+      renderNpcDialogue("offer");
+      npcDialogueDismiss.focus();
+    }
+
+    function openNextRiddle() {
+      npcDialogueLayer.hidden = true;
+      crosswordRulesLayer.hidden = true;
+      crosswordSuccessLayer.hidden = true;
+      crosswordLayer.hidden = true;
+      nextRiddleLayer.hidden = false;
+      document.querySelector("#next-riddle-back").focus();
+    }
+
+    function closeNextRiddle() {
+      nextRiddleLayer.hidden = true;
+      scene.inert = false;
+      npcHotspot.focus();
+    }
+
+    function giveCrosswordHint() {
+      const candidates = Array.from(crosswordInputs.entries()).filter(([key, input]) =>
+        input.value.toUpperCase() !== crosswordCells.get(key).letter
+      );
+      if (!candidates.length) {
+        crosswordFeedback.textContent = "Alle Buchstaben sind bereits richtig!";
+        return;
+      }
+      const [key, input] = candidates[Math.floor(Math.random() * candidates.length)];
+      input.value = crosswordCells.get(key).letter;
+      input.classList.add("was-hinted");
+      saveCrosswordProgress();
+      const solved = updateCrosswordCellStates();
+      if (solved) {
+        finishCrossword();
+        return;
+      }
+      crosswordFeedback.textContent = "Ein zufälliger Buchstabe wurde eingesetzt. Richtige Buchstaben bleiben erhalten.";
+      input.focus();
+    }
+
+    document.querySelector("#crossword-rules-close").addEventListener("click", closeCrosswordRules);
+    document.querySelector("#crossword-start").addEventListener("click", startCrossword);
+    document.querySelector("#crossword-game-close").addEventListener("click", closeCrossword);
+    document.querySelector("#crossword-hint").addEventListener("click", giveCrosswordHint);
+    document.querySelector("#crossword-next").addEventListener("click", openNextRiddle);
+    document.querySelector("#next-riddle-back").addEventListener("click", closeNextRiddle);
+
+    [crosswordRulesLayer, crosswordLayer, crosswordSuccessLayer, nextRiddleLayer].forEach((layer) => {
+      layer.addEventListener("click", (event) => {
+        if (event.target !== layer) return;
+        if (layer === crosswordRulesLayer) closeCrosswordRules();
+        else if (layer === crosswordLayer) closeCrossword();
+        else if (layer === nextRiddleLayer) closeNextRiddle();
+      });
+      layer.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (layer === crosswordRulesLayer) closeCrosswordRules();
+        else if (layer === crosswordLayer) closeCrossword();
+        else if (layer === nextRiddleLayer) closeNextRiddle();
+      });
+    });
 
     npcHotspot.addEventListener("click", openNpcDialogue);
     npcDialogueDismiss.addEventListener("click", closeNpcDialogue);

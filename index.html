@@ -185,9 +185,19 @@
         return;
       }
 
+      // "neu" ist der Debug-Neustart: Alle StarSite-Fortschritte werden gelöscht.
+      if (playerName.toLocaleLowerCase("de-DE") === "neu") {
+        const progressKeys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith("starsite-")) progressKeys.push(key);
+        }
+        progressKeys.forEach((key) => localStorage.removeItem(key));
+      }
+
       // Der Name bleibt auf diesem Gerät und in diesem Browser gespeichert.
       localStorage.setItem("starsite-player-name", playerName);
-      window.location.href = "https://maxistarrr.github.io/StarSite/main.html?v=2";
+      window.location.href = "https://maxistarrr.github.io/StarSite/main.html?v=3";
     });
   </script>
 </body>

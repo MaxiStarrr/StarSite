@@ -702,3 +702,16 @@ body {
     animation-duration: .01ms !important;
   }
 }
+
+
+/* Reward item shown after completing crossword 2. */
+.crossword-reward-image {
+  display: block;
+  width: min(112px, 28vw);
+  height: 70px;
+  margin: 16px auto 0;
+  object-fit: contain;
+}
+.crossword-reward-image[hidden] {
+  display: none !important;
+}

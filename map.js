@@ -213,7 +213,7 @@
     close.focus();
   }
 
-  const mapIconPath = new URL("assets/items/Item009.png?v=14", document.baseURI).href;
+  const mapIconPath = new URL("assets/items/Item009.png?v=15", document.baseURI).href;
   let visited = [];
 
   try {
@@ -271,12 +271,12 @@
   icon.className = "map-icon";
   icon.src = mapIconPath;
   icon.alt = "Karte";
-  icon.width = 36;
-  icon.height = 36;
+  icon.width = 28;
+  icon.height = 28;
   icon.loading = "eager";
   icon.decoding = "async";
   icon.draggable = false;
-  icon.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;width:36px!important;height:36px!important;flex:0 0 36px;object-fit:contain;";
+  // Display size is controlled centrally by map.css, without inline overrides.
 
   const iconFallback = document.createElement("span");
   iconFallback.className = "map-icon-fallback";

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#a3a3a3">
   <title>Wohnzimmer Dreieck</title>
-  <link rel="stylesheet" href="map.css?v=11">
+  <link rel="stylesheet" href="map.css?v=12">
   <link rel="stylesheet" href="room.css?v=8">
   <style>
     * { box-sizing: border-box; }
@@ -266,7 +266,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=14"></script>
+  <script src="map.js?v=15"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {
@@ -349,7 +349,10 @@
 
     const grafittiKeyAcquiredOverlay = document.querySelector("#grafittikey-acquired-overlay");
     const grafittiKeyAcquiredClose = document.querySelector("#grafittikey-acquired-close");
-    const grafittiKeyPopupSeenKey = "starsite-grafittikey-popup-seen";
+    // The popup is considered acknowledged only after the player closes it.
+    // A new key name also lets existing saves see the pickup once after this fix.
+    const grafittiKeyPopupDismissedKey = "starsite-grafittikey-popup-dismissed-v2";
+    let grafittiKeyPreviousFocus = null;
 
     function grantGrafittiKey() {
       let items = [];
@@ -360,42 +363,55 @@
         console.warn("StarSite: Inventar konnte vor der Schlüsselübergabe nicht gelesen werden.", error);
       }
 
-      if (!items.includes("Item001")) {
-        const addedByInventory = window.StarSiteInventory?.add("Item001") === true;
-        if (!addedByInventory) {
-          items.push("Item001");
+      const alreadyOwned = items.includes("Item001")
+        || window.StarSiteInventory?.has("Item001") === true;
+      let newlyAdded = false;
+
+      if (!alreadyOwned) {
+        newlyAdded = window.StarSiteInventory?.add("Item001") === true;
+        if (!newlyAdded) {
+          if (!items.includes("Item001")) items.push("Item001");
           try {
             localStorage.setItem("starsite-inventory-items", JSON.stringify(items));
+            newlyAdded = true;
+            window.dispatchEvent(new CustomEvent("starsite:inventory-updated", {
+              detail: { itemId: "Item001" }
+            }));
           } catch (error) {
             console.error("StarSite: GrafittiKey konnte nicht gespeichert werden.", error);
           }
-          window.dispatchEvent(new CustomEvent("starsite:inventory-updated", {
-            detail: { itemId: "Item001" }
-          }));
         }
       }
 
-      let popupSeen = false;
+      let popupDismissed = false;
       try {
-        popupSeen = localStorage.getItem(grafittiKeyPopupSeenKey) === "true";
+        popupDismissed = localStorage.getItem(grafittiKeyPopupDismissedKey) === "true";
       } catch (error) {
         console.warn("StarSite: Schlüssel-Anzeige-Status konnte nicht gelesen werden.", error);
       }
 
-      if (!popupSeen) {
+      // Also show it once for players whose older save already contains the key,
+      // but whose previous popup was not reliably displayed.
+      if ((newlyAdded || !popupDismissed) && grafittiKeyAcquiredOverlay.hidden) {
+        grafittiKeyPreviousFocus = document.activeElement;
         grafittiKeyAcquiredOverlay.hidden = false;
-        try {
-          localStorage.setItem(grafittiKeyPopupSeenKey, "true");
-        } catch (error) {
-          console.warn("StarSite: Schlüssel-Anzeige-Status konnte nicht gespeichert werden.", error);
-        }
         grafittiKeyAcquiredClose.focus();
       }
     }
 
     function closeGrafittiKeyAcquired() {
       grafittiKeyAcquiredOverlay.hidden = true;
-      document.querySelector("#crossword-next")?.focus();
+      try {
+        localStorage.setItem(grafittiKeyPopupDismissedKey, "true");
+      } catch (error) {
+        console.warn("StarSite: Schlüssel-Anzeige-Status konnte nicht gespeichert werden.", error);
+      }
+
+      const focusTarget = !npcDialogueLayer.hidden
+        ? npcDialogueDismiss
+        : (grafittiKeyPreviousFocus || document.querySelector("#crossword-next") || npcHotspot);
+      grafittiKeyPreviousFocus = null;
+      if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
     }
 
     grafittiKeyAcquiredClose.addEventListener("click", closeGrafittiKeyAcquired);

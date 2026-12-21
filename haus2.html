@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#83ad98">
+  <title>StarSite · Zimmer 2</title>
+  <link rel="stylesheet" href="map.css?v=12">
+  <link rel="stylesheet" href="room.css?v=8">
+  <style>
+    :root { --room-background: #83ad98; }
+    body { color:#302d2a; background:#83ad98; }
+    .room-screen, .scene { background:#83ad98; }
+    .hotspot {
+      position:absolute;
+      z-index:3;
+      display:block;
+      padding:0;
+      border:0;
+      border-radius:4px;
+      background:transparent;
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .hotspot:hover { background:rgba(255,255,255,.07); }
+    .hotspot:focus-visible {
+      outline:3px solid rgba(255,255,255,.95);
+      outline-offset:3px;
+      background:rgba(255,255,255,.09);
+    }
+
+    /* Linke Tür */
+    #door-left {
+      left:2.5%;
+      top:51.5%;
+      width:8.7%;
+      height:46%;
+      clip-path:polygon(8% 15%,100% 0,94% 84%,0 100%);
+    }
+
+    /* Vordere Tür mit Zahlenschloss */
+    #code-door {
+      left:66.8%;
+      top:41.5%;
+      width:12.4%;
+      height:33%;
+      clip-path:polygon(6% 0,100% 0,100% 100%,0 100%);
+    }
+    #schloss {
+      position:absolute;
+      z-index:5;
+      left:65.3%;
+      top:49.4%;
+      width:15.5%;
+      height:auto;
+      max-height:20%;
+      object-fit:contain;
+      object-position:center;
+      cursor:pointer;
+      user-select:none;
+      -webkit-user-drag:none;
+      filter:drop-shadow(0 2px 2px rgba(0,0,0,.12));
+    }
+    #schloss:focus-visible {
+      outline:3px solid rgba(255,255,255,.95);
+      outline-offset:3px;
+      border-radius:8px;
+    }
+
+    /* Zettel auf dem runden Tisch links */
+    #note-hotspot {
+      left:25.5%;
+      top:55%;
+      width:8.4%;
+      height:17%;
+      border-radius:50%;
+    }
+
+    /* Glastisch und Tablett sind getrennt anklickbar. */
+    #glass-table-hotspot {
+      left:81%;
+      top:63.5%;
+      width:19%;
+      height:26%;
+      clip-path:polygon(0 0,100% 0,100% 55%,70% 100%,0 42%);
+    }
+    #tray-hotspot {
+      left:88.2%;
+      top:60.5%;
+      width:8.5%;
+      height:14%;
+      border-radius:16px;
+      z-index:6;
+    }
+
+    .back-link {
+      position:fixed;
+      z-index:25;
+      top:16px;
+      left:16px;
+      padding:9px 13px;
+      border:1px solid rgba(255,255,255,.55);
+      border-radius:12px;
+      background:rgba(255,255,255,.82);
+      color:#40564c;
+      font-size:12px;
+      text-decoration:none;
+      box-shadow:0 4px 14px rgba(0,0,0,.08);
+    }
+    .back-link:hover { background:#fff; }
+
+    .dialogue-layer[hidden] { display:none !important; }
+    .dialogue-layer {
+      position:fixed;
+      z-index:40;
+      top:72px;
+      left:50%;
+      width:min(690px,calc(100vw - 32px));
+      height:auto;
+      transform:translateX(-50%);
+      display:grid;
+      justify-items:center;
+      padding:0;
+      background:transparent;
+      pointer-events:none;
+    }
+    .dialogue {
+      width:100%;
+      padding:20px 23px 17px;
+      border:1px solid #e8d8d1;
+      border-radius:20px;
+      background:rgba(255,254,253,.98);
+      color:#554b48;
+      box-shadow:0 16px 50px rgba(35,25,20,.2);
+      pointer-events:auto;
+      animation:dialogue-arrive .2s ease both;
+    }
+    .speaker {
+      margin:0 0 7px;
+      color:#b17c85;
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+    }
+    .dialogue-text {
+      margin:0;
+      color:#554b48;
+      font:17px/1.65 Georgia,"Times New Roman",serif;
+    }
+    .dialogue-actions { display:flex; justify-content:flex-end; margin-top:13px; }
+    .dialogue-close {
+      min-width:105px;
+      min-height:40px;
+      padding:0 18px;
+      border:0;
+      border-radius:12px;
+      background:#f2c9cf;
+      color:#684f52;
+      font:inherit;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .dialogue-close:hover { background:#edbbc4; }
+    @keyframes dialogue-arrive {
+      from { opacity:0; transform:translateY(8px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    @media (max-width:600px) {
+      .back-link { top:9px; left:9px; padding:8px 10px; }
+      .dialogue-layer { top:76px; width:calc(100vw - 20px); }
+      .dialogue { padding:16px 17px 13px; border-radius:16px; }
+      .dialogue-text { font-size:15px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after {
+        animation-duration:.01ms !important;
+        transition-duration:.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-room-id="haus2" data-room-name="Zimmer 2" data-map-visible="true">
+  <main class="room-screen">
+    <div class="scene" id="scene">
+      <img
+        class="room-art"
+        src="assets/haus2.webp?v=1"
+        alt="Ein grünes Zimmer mit zwei Türen, einem runden Tisch links und einem Glastisch mit Tablett rechts."
+        draggable="false"
+      >
+
+      <button class="hotspot" id="door-left" type="button" aria-label="Linke, verschlossene Tür"></button>
+      <button class="hotspot" id="code-door" type="button" aria-label="Vordere Tür mit fünfstelligem Zahlenschloss"></button>
+      <img
+        id="schloss"
+        src="assets/schloss.webp?v=1"
+        alt="Zahlenschloss mit Fragezeichen"
+        role="button"
+        tabindex="0"
+        draggable="false"
+      >
+
+      <button class="hotspot" id="note-hotspot" type="button" aria-label="Zettel auf dem runden Tisch untersuchen"></button>
+      <button class="hotspot" id="glass-table-hotspot" type="button" aria-label="Glastisch untersuchen"></button>
+      <button class="hotspot" id="tray-hotspot" type="button" aria-label="Tablett auf dem Glastisch untersuchen"></button>
+    </div>
+  </main>
+
+  <a class="back-link" href="room.html">← Zurück in Raum 1</a>
+
+  <div class="dialogue-layer" id="dialogue-layer" hidden>
+    <section
+      class="dialogue"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialogue-speaker"
+      aria-describedby="dialogue-text"
+    >
+      <p class="speaker" id="dialogue-speaker">Zimmer 2</p>
+      <p class="dialogue-text" id="dialogue-text"></p>
+      <div class="dialogue-actions">
+        <button class="dialogue-close" id="dialogue-close" type="button">Weiter</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="map.js?v=15"></script>
+  <script>
+    const playerName = localStorage.getItem("starsite-player-name");
+    if (!playerName) {
+      window.location.replace("index.html");
+    }
+
+    const scene = document.querySelector("#scene");
+    const dialogueLayer = document.querySelector("#dialogue-layer");
+    const dialogueSpeaker = document.querySelector("#dialogue-speaker");
+    const dialogueText = document.querySelector("#dialogue-text");
+    const dialogueClose = document.querySelector("#dialogue-close");
+    let lastFocusedElement = null;
+
+    function showDialogue(speaker, message) {
+      lastFocusedElement = document.activeElement;
+      dialogueSpeaker.textContent = speaker;
+      dialogueText.textContent = message;
+      dialogueLayer.hidden = false;
+      scene.inert = true;
+      dialogueClose.focus();
+    }
+
+    function closeDialogue() {
+      dialogueLayer.hidden = true;
+      scene.inert = false;
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
+    const lockedDoorMessage = "Ich glaube gegen die Tür zu rennen ohne Schlüssel ist keine so gute Idee...";
+    const codeLockMessage = "Die vordere Tür ist mit einem Zahlenschloss gesichert. Du benötigst einen fünfstelligen Zahlencode.";
+
+    document.querySelector("#door-left").addEventListener("click", () => {
+      showDialogue("TÜR", lockedDoorMessage);
+    });
+
+    function inspectCodeLock() {
+      showDialogue("VERSCHLOSSENE TÜR", codeLockMessage);
+    }
+    document.querySelector("#code-door").addEventListener("click", inspectCodeLock);
+    const lockSprite = document.querySelector("#schloss");
+    lockSprite.addEventListener("click", inspectCodeLock);
+    lockSprite.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        inspectCodeLock();
+      }
+    });
+
+    document.querySelector("#note-hotspot").addEventListener("click", () => {
+      showDialogue("ZETTEL", "Ein Zettel liegt auf dem Tisch. Was darauf steht, schauen wir uns später genauer an.");
+    });
+
+    document.querySelector("#glass-table-hotspot").addEventListener("click", () => {
+      showDialogue("GLASTISCH", "Der Glastisch sieht auf den ersten Blick ganz gewöhnlich aus. Das untersuchen wir später genauer.");
+    });
+
+    document.querySelector("#tray-hotspot").addEventListener("click", () => {
+      showDialogue("TABLETT", "Auf dem Glastisch steht ein Tablett. Was sich darauf befindet, entdecken wir später.");
+    });
+
+    dialogueClose.addEventListener("click", closeDialogue);
+    dialogueLayer.addEventListener("click", event => {
+      if (event.target === dialogueLayer) closeDialogue();
+    });
+    dialogueLayer.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeDialogue();
+    });
+  </script>
+</body>
+</html>

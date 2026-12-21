@@ -341,7 +341,9 @@
 }
 
 
-/* Map sprite: keep the exact Item009 artwork visible in the map control. */
+/* Single source of truth for the map icon dimensions.
+   The 44px source image is contained in a smaller image box, leaving a little
+   breathing room so every edge of the sprite stays visible. */
 #starsite-map {
   z-index: 999 !important;
   display: block !important;
@@ -349,107 +351,47 @@
   opacity: 1 !important;
 }
 #starsite-map .map-toggle {
-  min-height: 60px;
-}
-#starsite-map .map-icon-wrap {
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  height: 44px !important;
-  display: grid !important;
-  place-items: center !important;
-}
-#starsite-map .map-icon {
-  display: block !important;
-  width: 44px !important;
-  height: 44px !important;
-  max-width: none !important;
-  object-fit: contain !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-#starsite-map .map-icon[hidden] {
-  display: none !important;
-}
-
-/* Full-size Item009 with transparent safety margins; never crop the map art. */
-#starsite-map .map-toggle {
-  min-height: 84px !important;
+  min-height: 52px !important;
+  padding: 7px 10px !important;
+  gap: 8px !important;
   align-items: center !important;
   overflow: visible !important;
 }
 #starsite-map .map-icon-wrap {
-  flex: 0 0 58px !important;
-  width: 58px !important;
-  height: 68px !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  height: 34px !important;
   display: grid !important;
   place-items: center !important;
   overflow: visible !important;
 }
 #starsite-map .map-icon {
   display: block !important;
-  width: 58px !important;
-  height: 68px !important;
-  max-width: none !important;
-  max-height: none !important;
+  flex: 0 0 26px !important;
+  width: 26px !important;
+  height: 26px !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
   object-fit: contain !important;
   object-position: center center !important;
   overflow: visible !important;
 }
-#starsite-map .map-icon[hidden] { display: none !important; }
+#starsite-map .map-icon[hidden],
+#starsite-map .map-icon-fallback[hidden] {
+  display: none !important;
+}
 @media (max-width: 520px) {
-  #starsite-map .map-toggle { min-height: 78px !important; }
+  #starsite-map .map-toggle {
+    min-height: 48px !important;
+  }
   #starsite-map .map-icon-wrap {
-    flex-basis: 52px !important;
-    width: 52px !important;
-    height: 60px !important;
+    flex-basis: 32px !important;
+    width: 32px !important;
+    height: 32px !important;
   }
   #starsite-map .map-icon {
-    width: 52px !important;
-    height: 60px !important;
+    flex-basis: 24px !important;
+    width: 24px !important;
+    height: 24px !important;
   }
-}
-
-/* Final compact map control; the whole corrected sprite remains visible. */
-#starsite-map .map-toggle {
-  min-height: 56px !important;
-  padding: 8px 11px !important;
-  gap: 9px !important;
-}
-#starsite-map .map-icon-wrap {
-  flex: 0 0 36px !important;
-  width: 36px !important;
-  height: 36px !important;
-  overflow: visible !important;
-}
-#starsite-map .map-icon {
-  display: block !important;
-  width: 36px !important;
-  height: 36px !important;
-  max-width: none !important;
-  max-height: none !important;
-  object-fit: contain !important;
-  object-position: center center !important;
-  overflow: visible !important;
-}
-@media (max-width: 520px) {
-  #starsite-map .map-toggle { min-height: 52px !important; }
-  #starsite-map .map-icon-wrap {
-    flex-basis: 34px !important;
-    width: 34px !important;
-    height: 34px !important;
-  }
-  #starsite-map .map-icon {
-    width: 34px !important;
-    height: 34px !important;
-  }
-}
-
-/* Compact map icon dimensions after restoring the full sprite. */
-#starsite-map .map-toggle { min-height: 56px !important; padding: 8px 11px !important; gap: 9px !important; }
-#starsite-map .map-icon-wrap { flex: 0 0 36px !important; width: 36px !important; height: 36px !important; }
-#starsite-map .map-icon { display: block !important; width: 36px !important; height: 36px !important; max-width: none !important; max-height: none !important; object-fit: contain !important; }
-@media (max-width: 520px) {
-  #starsite-map .map-toggle { min-height: 52px !important; }
-  #starsite-map .map-icon-wrap { flex-basis: 34px !important; width: 34px !important; height: 34px !important; }
-  #starsite-map .map-icon { width: 34px !important; height: 34px !important; }
 }

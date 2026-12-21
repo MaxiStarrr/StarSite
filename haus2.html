@@ -203,6 +203,106 @@
       .lock-status { font-size:12px; padding-bottom:7px; }
     }
 
+
+    /* Dunja's handwritten note and the Sudoku she left behind. */
+    .letter-layer[hidden] { display:none !important; }
+    .letter-layer {
+      position:fixed;
+      z-index:70;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:rgba(28,35,30,.68);
+      backdrop-filter:blur(4px);
+    }
+    .letter-paper {
+      position:relative;
+      width:min(94vw, 820px);
+      max-height:94vh;
+      overflow-y:auto;
+      padding:clamp(22px,4vw,42px);
+      border:1px solid #e8dfcb;
+      border-radius:8px;
+      background:
+        linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62)),
+        repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(174,184,169,.18) 32px);
+      color:#45473e;
+      box-shadow:0 24px 80px rgba(0,0,0,.38);
+      animation:dialogue-arrive .2s ease both;
+    }
+    .letter-topline {
+      margin:0 0 11px;
+      color:#9b8e76;
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+    .letter-heading {
+      margin:0 38px 21px 0;
+      color:#4e594d;
+      font:600 clamp(21px,3vw,29px)/1.25 Georgia,"Times New Roman",serif;
+    }
+    .letter-body {
+      color:#4f514a;
+      font:clamp(14px,1.8vw,16px)/1.75 Georgia,"Times New Roman",serif;
+    }
+    .letter-body p { margin:0 0 14px; }
+    .letter-rules {
+      margin:10px 0 16px;
+      padding-left:22px;
+    }
+    .letter-rules li { margin:0 0 5px; padding-left:3px; }
+    .letter-sudoku-label {
+      margin:24px 0 10px;
+      color:#8d7767;
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.15em;
+      text-transform:uppercase;
+    }
+    .letter-sudoku {
+      display:block;
+      width:min(100%, 620px);
+      height:auto;
+      margin:0 auto 18px;
+      border:1px solid #d6dbe0;
+      border-radius:3px;
+      background:#fff;
+      box-shadow:0 5px 16px rgba(52,54,49,.10);
+    }
+    .letter-signature {
+      margin:16px 0 0 !important;
+      color:#58624f;
+      font:italic 21px/1.3 "Brush Script MT","Segoe Script",cursive;
+    }
+    .letter-close {
+      position:absolute;
+      top:15px;
+      right:15px;
+      width:36px;
+      height:36px;
+      border:0;
+      border-radius:50%;
+      background:rgba(112,126,105,.12);
+      color:#65705e;
+      font:20px/1 Arial,sans-serif;
+      cursor:pointer;
+    }
+    .letter-close:hover { background:rgba(112,126,105,.22); }
+    .letter-close:focus-visible {
+      outline:3px solid #9aab92;
+      outline-offset:2px;
+    }
+    @media (max-width:600px) {
+      .letter-layer { padding:9px; }
+      .letter-paper { width:100%; max-height:96vh; padding:24px 18px 22px; }
+      .letter-heading { margin-right:37px; }
+      .letter-sudoku { width:100%; }
+    }
+
     .back-link {
       position:fixed;
       z-index:25;
@@ -326,6 +426,47 @@
         <button class="dialogue-close" id="dialogue-close" type="button">Weiter</button>
       </div>
     </section>
+  </div>
+
+  <div class="letter-layer" id="letter-layer" hidden>
+    <article
+      class="letter-paper"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="letter-heading"
+      aria-describedby="letter-body"
+    >
+      <button class="letter-close" id="letter-close" type="button" aria-label="Brief schließen">×</button>
+      <p class="letter-topline">Eine zurückgelassene Notiz</p>
+      <h2 class="letter-heading" id="letter-heading">Für denjenigen, der diesen Zettel findet</h2>
+
+      <div class="letter-body" id="letter-body">
+        <p>Ich sitze schon eine ganze Weile an diesem Zahlenrätsel. Es heißt <strong>Sudoku</strong>. Eigentlich sehen die Regeln ganz einfach aus, aber ich komme einfach nicht weiter.</p>
+
+        <p>Falls du es versuchen möchtest, hier sind die Regeln:</p>
+        <ol class="letter-rules">
+          <li>In jeder waagerechten Zeile müssen die Zahlen 1 bis 9 genau einmal vorkommen.</li>
+          <li>In jeder senkrechten Spalte müssen die Zahlen 1 bis 9 ebenfalls genau einmal vorkommen.</li>
+          <li>Auch jeder dick umrandete 3 × 3-Block muss die Zahlen 1 bis 9 genau einmal enthalten.</li>
+        </ol>
+
+        <p>Die Zahlen, die schon im Raster stehen, sind feste Hinweise. Sie dürfen nicht verändert werden. Die leeren Felder müssen so ergänzt werden, dass keine Zahl in einer Zeile, Spalte oder einem Block doppelt vorkommt.</p>
+
+        <p>Ich habe schon angefangen und einige Zahlen eingetragen. An dem blau markierten Feld bin ich allerdings hängen geblieben. Vielleicht entdeckst du, was ich übersehen habe.</p>
+
+        <p>Viel Glück! Ich hoffe, du bist besser darin als ich.</p>
+        <p class="letter-signature">Dunja</p>
+      </div>
+
+      <p class="letter-sudoku-label">Das Rätsel, an dem ich feststecke</p>
+      <img
+        class="letter-sudoku"
+        src="assets/dunja-sudoku.webp"
+        alt="Dunjas Sudoku mit bereits eingetragenen Zahlen und einem blau markierten leeren Feld."
+        loading="lazy"
+        draggable="false"
+      >
+    </article>
   </div>
 
   <div class="lock-modal-layer" id="lock-modal-layer" hidden>
@@ -468,8 +609,31 @@
     });
 
 
-    document.querySelector("#note-hotspot").addEventListener("click", () => {
-      showDialogue("ZETTEL", "Ein Zettel liegt auf dem Tisch. Was darauf steht, schauen wir uns später genauer an.");
+    const letterLayer = document.querySelector("#letter-layer");
+    const letterClose = document.querySelector("#letter-close");
+
+    function openLetter() {
+      lastFocusedElement = document.activeElement;
+      letterLayer.hidden = false;
+      scene.inert = true;
+      letterClose.focus();
+    }
+
+    function closeLetter() {
+      letterLayer.hidden = true;
+      scene.inert = false;
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
+    document.querySelector("#note-hotspot").addEventListener("click", openLetter);
+    letterClose.addEventListener("click", closeLetter);
+    letterLayer.addEventListener("click", event => {
+      if (event.target === letterLayer) closeLetter();
+    });
+    letterLayer.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeLetter();
     });
 
     document.querySelector("#glass-table-hotspot").addEventListener("click", () => {

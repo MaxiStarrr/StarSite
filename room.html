@@ -422,8 +422,32 @@
       if (event.key === "Escape") closeGrafittiKeyAcquired();
     });
 
+    function hasGrafittiKey() {
+      if (isPuzzleCompleted(2)) return true;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem("starsite-inventory-items") || "[]");
+        return Array.isArray(saved) && saved.includes("Item001");
+      } catch (error) {
+        return window.StarSiteInventory?.has("Item001") === true;
+      }
+    }
+
     function renderNpcDialogue(stage, reply = "") {
       npcDialogueOptions.replaceChildren();
+
+      // Once the key has been awarded, the triangle stays silent.
+      if (hasGrafittiKey()) {
+        npcDialogueLayer.hidden = true;
+        return;
+      }
+
+      if (stage === "puzzle2") {
+        npcDialogueHeading.textContent = "DREIECK";
+        npcDialogueLine.textContent = "Mein erstes Kreuzworträtsel hast du schon gelöst! Möchtest du dich an das nächste wagen?";
+        addNpcOption("Zum zweiten Rätsel", openNextRiddle);
+        return;
+      }
 
       if (stage === "choices") {
         npcDialogueHeading.textContent = "GESPRÄCH";
@@ -469,8 +493,13 @@
     }
 
     function openNpcDialogue() {
+      // Do not open any dialogue after GrafittiKey has been awarded.
+      if (hasGrafittiKey()) return;
+
       lastNpcFocusedElement = document.activeElement;
-      renderNpcDialogue("choices");
+      // After riddle 1, skip the introductory questions and go straight
+      // to the only remaining interaction: starting riddle 2.
+      renderNpcDialogue(isPuzzleCompleted(1) ? "puzzle2" : "choices");
       npcDialogueLayer.hidden = false;
       scene.inert = true;
       npcDialogueDismiss.focus();

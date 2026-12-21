@@ -46,27 +46,6 @@
       height:33%;
       clip-path:polygon(6% 0,100% 0,100% 100%,0 100%);
     }
-    #schloss {
-      position:absolute;
-      z-index:5;
-      left:65.3%;
-      top:49.4%;
-      width:15.5%;
-      height:auto;
-      max-height:20%;
-      object-fit:contain;
-      object-position:center;
-      cursor:pointer;
-      user-select:none;
-      -webkit-user-drag:none;
-      filter:drop-shadow(0 2px 2px rgba(0,0,0,.12));
-    }
-    #schloss:focus-visible {
-      outline:3px solid rgba(255,255,255,.95);
-      outline-offset:3px;
-      border-radius:8px;
-    }
-
     /* Zettel auf dem runden Tisch links */
     #note-hotspot {
       left:25.5%;
@@ -91,6 +70,126 @@
       height:14%;
       border-radius:16px;
       z-index:6;
+    }
+
+
+    /* The lock artwork opens as a separate number-entry overlay. */
+    .lock-modal-layer[hidden] { display:none !important; }
+    .lock-modal-layer {
+      position:fixed;
+      z-index:60;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:rgba(23,31,27,.64);
+      backdrop-filter:blur(4px);
+    }
+    .lock-dialog {
+      width:min(92vw, 960px, 115vh);
+      max-height:94vh;
+      overflow:auto;
+      border:1px solid rgba(255,255,255,.5);
+      border-radius:17px;
+      background:#83ad98;
+      box-shadow:0 24px 80px rgba(0,0,0,.35);
+      animation:dialogue-arrive .2s ease both;
+    }
+    .lock-graphic {
+      position:relative;
+      width:100%;
+      line-height:0;
+      background:#83ad98;
+    }
+    .lock-graphic-image {
+      display:block;
+      width:100%;
+      height:auto;
+      user-select:none;
+      -webkit-user-drag:none;
+      pointer-events:none;
+    }
+    .lock-digit {
+      position:absolute;
+      top:63.2%;
+      width:8.2%;
+      height:12.5%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:0;
+      border:0;
+      border-radius:9px;
+      background:transparent;
+      color:#273b32;
+      font:800 clamp(18px,3.8vw,42px)/1 Arial,sans-serif;
+      text-shadow:0 1px 1px rgba(255,255,255,.4);
+      cursor:pointer;
+      pointer-events:auto;
+      line-height:1;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .lock-digit:hover { background:rgba(255,255,255,.18); }
+    .lock-digit:focus-visible {
+      outline:3px solid rgba(255,255,255,.95);
+      outline-offset:2px;
+      background:rgba(255,255,255,.22);
+    }
+    .lock-digit:nth-child(1) { left:18.2%; }
+    .lock-digit:nth-child(2) { left:30.3%; }
+    .lock-digit:nth-child(3) { left:42.5%; }
+    .lock-digit:nth-child(4) { left:54.7%; }
+    .lock-digit:nth-child(5) { left:67.0%; }
+
+    .lock-controls {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:10px;
+      padding:12px 16px 15px;
+      background:#f7f3e9;
+      line-height:1.4;
+    }
+    .lock-hint {
+      margin:0;
+      color:#56665d;
+      font-size:12px;
+      flex:1 1 190px;
+    }
+    .lock-status {
+      min-height:1.4em;
+      margin:0;
+      padding:0 16px 8px;
+      background:#f7f3e9;
+      color:#8c5559;
+      font-size:13px;
+      line-height:1.4;
+      text-align:center;
+    }
+    .lock-actions { display:flex; gap:8px; }
+    .lock-action {
+      min-height:39px;
+      padding:0 15px;
+      border:0;
+      border-radius:11px;
+      background:#e9dfcf;
+      color:#47574e;
+      font:inherit;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .lock-action-primary { background:#f2c9cf; color:#684f52; }
+    .lock-action:hover { filter:brightness(.97); }
+    @media (max-width:600px) {
+      .lock-modal-layer { padding:10px; }
+      .lock-dialog { width:min(96vw, 115vh); border-radius:12px; }
+      .lock-controls { padding:9px 10px 11px; }
+      .lock-hint { font-size:11px; }
+      .lock-action { min-height:35px; padding:0 11px; }
+      .lock-status { font-size:12px; padding-bottom:7px; }
     }
 
     .back-link {
@@ -193,14 +292,6 @@
 
       <button class="hotspot" id="door-left" type="button" aria-label="Linke, verschlossene Tür"></button>
       <button class="hotspot" id="code-door" type="button" aria-label="Vordere Tür mit fünfstelligem Zahlenschloss"></button>
-      <img
-        id="schloss"
-        src="assets/schloss.png"
-        alt="Zahlenschloss mit Fragezeichen"
-        role="button"
-        tabindex="0"
-        draggable="false"
-      >
 
       <button class="hotspot" id="note-hotspot" type="button" aria-label="Zettel auf dem runden Tisch untersuchen"></button>
       <button class="hotspot" id="glass-table-hotspot" type="button" aria-label="Glastisch untersuchen"></button>
@@ -222,6 +313,33 @@
       <p class="dialogue-text" id="dialogue-text"></p>
       <div class="dialogue-actions">
         <button class="dialogue-close" id="dialogue-close" type="button">Weiter</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="lock-modal-layer" id="lock-modal-layer" hidden>
+    <section class="lock-dialog" role="dialog" aria-modal="true" aria-labelledby="lock-dialog-title">
+      <h2 id="lock-dialog-title" class="sr-only">Fünfstelliger Zahlencode</h2>
+      <div class="lock-graphic">
+        <img
+          class="lock-graphic-image"
+          src="assets/schloss.png"
+          alt="Ein Zahlenschloss mit fünf Zahlenfeldern."
+          draggable="false"
+        >
+        <button class="lock-digit" type="button" data-digit="0" aria-label="Erste Ziffer erhöhen">0</button>
+        <button class="lock-digit" type="button" data-digit="1" aria-label="Zweite Ziffer erhöhen">0</button>
+        <button class="lock-digit" type="button" data-digit="2" aria-label="Dritte Ziffer erhöhen">0</button>
+        <button class="lock-digit" type="button" data-digit="3" aria-label="Vierte Ziffer erhöhen">0</button>
+        <button class="lock-digit" type="button" data-digit="4" aria-label="Fünfte Ziffer erhöhen">0</button>
+      </div>
+      <p class="lock-status" id="lock-status" role="status" aria-live="polite"></p>
+      <div class="lock-controls">
+        <p class="lock-hint">Tippe auf die fünf Zahlen, um jede Ziffer von 0 bis 9 weiterzuschalten.</p>
+        <div class="lock-actions">
+          <button class="lock-action" id="lock-close" type="button">Schließen</button>
+          <button class="lock-action lock-action-primary" id="lock-check" type="button">Code prüfen</button>
+        </div>
       </div>
     </section>
   </div>
@@ -258,24 +376,86 @@
     }
 
     const lockedDoorMessage = "Ich glaube gegen die Tür zu rennen ohne Schlüssel ist keine so gute Idee...";
-    const codeLockMessage = "Die vordere Tür ist mit einem Zahlenschloss gesichert. Du benötigst einen fünfstelligen Zahlencode.";
-
     document.querySelector("#door-left").addEventListener("click", () => {
       showDialogue("TÜR", lockedDoorMessage);
     });
 
-    function inspectCodeLock() {
-      showDialogue("VERSCHLOSSENE TÜR", codeLockMessage);
+    const lockModalLayer = document.querySelector("#lock-modal-layer");
+    const lockStatus = document.querySelector("#lock-status");
+    const lockDigitButtons = [...document.querySelectorAll(".lock-digit")];
+    const lockCloseButton = document.querySelector("#lock-close");
+    const lockCheckButton = document.querySelector("#lock-check");
+    const codeDoorUnlockedKey = "starsite-haus2-code-door-unlocked";
+
+    // Vorläufiger Code. Hier später den endgültigen Rätselcode eintragen.
+    const CORRECT_DOOR_CODE = "00000";
+    let enteredDigits = [0, 0, 0, 0, 0];
+
+    function renderLockDigits() {
+      lockDigitButtons.forEach((button, index) => {
+        button.textContent = String(enteredDigits[index]);
+        button.setAttribute(
+          "aria-label",
+          "Ziffer " + (index + 1) + ": " + enteredDigits[index] + ". Zum Erhöhen anklicken."
+        );
+      });
     }
-    document.querySelector("#code-door").addEventListener("click", inspectCodeLock);
-    const lockSprite = document.querySelector("#schloss");
-    lockSprite.addEventListener("click", inspectCodeLock);
-    lockSprite.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        inspectCodeLock();
+
+    function openLockModal() {
+      lastFocusedElement = document.activeElement;
+      enteredDigits = [0, 0, 0, 0, 0];
+      renderLockDigits();
+      lockStatus.textContent = "";
+      lockModalLayer.hidden = false;
+      scene.inert = true;
+      lockCloseButton.focus();
+    }
+
+    function closeLockModal() {
+      lockModalLayer.hidden = true;
+      scene.inert = false;
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
+    lockDigitButtons.forEach((button, index) => {
+      button.addEventListener("click", () => {
+        enteredDigits[index] = (enteredDigits[index] + 1) % 10;
+        renderLockDigits();
+        lockStatus.textContent = "";
+      });
+    });
+
+    lockCloseButton.addEventListener("click", closeLockModal);
+
+    lockCheckButton.addEventListener("click", () => {
+      const enteredCode = enteredDigits.join("");
+      if (enteredCode === CORRECT_DOOR_CODE) {
+        localStorage.setItem(codeDoorUnlockedKey, "true");
+        closeLockModal();
+        showDialogue("TÜR ENTRIEGELT", "Das Schloss klickt. Der fünfstellige Code war richtig! Die Tür ist jetzt entriegelt.");
+      } else {
+        lockStatus.textContent = "Das Schloss reagiert nicht. Versuche es noch einmal.";
       }
     });
+
+    lockModalLayer.addEventListener("click", event => {
+      if (event.target === lockModalLayer) closeLockModal();
+    });
+
+    lockModalLayer.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeLockModal();
+    });
+
+    document.querySelector("#code-door").addEventListener("click", () => {
+      if (localStorage.getItem(codeDoorUnlockedKey) === "true") {
+        showDialogue("TÜR ENTRIEGELT", "Das Zahlenschloss ist bereits geöffnet. Die Tür führt weiter, sobald der nächste Raum bereit ist.");
+      } else {
+        openLockModal();
+      }
+    });
+
 
     document.querySelector("#note-hotspot").addEventListener("click", () => {
       showDialogue("ZETTEL", "Ein Zettel liegt auf dem Tisch. Was darauf steht, schauen wir uns später genauer an.");

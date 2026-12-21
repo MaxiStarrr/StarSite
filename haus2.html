@@ -255,24 +255,40 @@
       padding-left:22px;
     }
     .letter-rules li { margin:0 0 5px; padding-left:3px; }
-    .letter-sudoku-label {
-      margin:24px 0 10px;
-      color:#8d7767;
-      font-size:10px;
-      font-weight:700;
-      letter-spacing:.15em;
-      text-transform:uppercase;
-    }
-    .letter-sudoku {
-      display:block;
-      width:min(100%, 620px);
-      height:auto;
-      margin:0 auto 18px;
-      border:1px solid #d6dbe0;
-      border-radius:3px;
-      background:#fff;
-      box-shadow:0 5px 16px rgba(52,54,49,.10);
-    }
+
+    .letter-start-row{display:flex;justify-content:flex-end;margin-top:23px;padding-top:16px;border-top:1px solid rgba(153,157,137,.25)}
+    .letter-start-row .crossword-primary{min-width:160px}
+    .sudoku-dialog{width:min(1040px,96vw)}
+    .sudoku-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(225px,.75fr);gap:clamp(18px,3vw,34px);align-items:start}
+    .sudoku-board-column{min-width:0}
+    .sudoku-board-frame{width:100%;padding:clamp(6px,1.3vw,12px);border:1px solid #e8dfd1;border-radius:15px;background:#f7f4e9}
+    .sudoku-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:min(100%,540px);aspect-ratio:1;margin:0 auto;overflow:hidden;border:3px solid #454952;border-radius:2px;background:#fff}
+    .sudoku-cell{display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-right:1px solid #c4ccd6;border-bottom:1px solid #c4ccd6;border-radius:0;background:#fff;color:#25272c;font:500 clamp(15px,2.4vw,27px)/1 ui-rounded,"Avenir Next",Avenir,"Segoe UI",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .sudoku-cell.sudoku-box-right{border-right:3px solid #454952}
+    .sudoku-cell.sudoku-box-bottom{border-bottom:3px solid #454952}
+    .sudoku-cell.is-related{background:#edf3f9}
+    .sudoku-cell.is-selected{background:#b9e1fa;box-shadow:inset 0 0 0 2px #6aa9d0}
+    .sudoku-cell.is-given{color:#1e2025;font-weight:800}
+    .sudoku-cell.is-entry{color:#356f9e;font-weight:700}
+    .sudoku-cell.is-conflict{background:#ffe0dc;color:#a83232;box-shadow:inset 0 0 0 2px #dc7770}
+    .sudoku-cell:focus-visible{position:relative;z-index:2;outline:3px solid #6b9fc2;outline-offset:-3px}
+    .sudoku-side{display:flex;flex-direction:column;gap:13px;min-width:0;padding:17px;border:1px solid #eee3dc;border-radius:15px;background:#fffefd}
+    .sudoku-side-title{margin:0;color:#ad8188;font-size:10px;font-weight:800;letter-spacing:.18em}
+    .sudoku-side-copy{margin:0;color:#81736d;font-size:12px;line-height:1.6}
+    .sudoku-number-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .sudoku-number{min-height:48px;border:1px solid #e8d9d0;border-radius:11px;background:#fff8f4;color:#514a48;font:700 19px/1 ui-rounded,"Avenir Next",Avenir,sans-serif;cursor:pointer;transition:background .15s ease,transform .15s ease,border-color .15s ease}
+    .sudoku-number:hover{transform:translateY(-1px);border-color:#dfb0b8;background:#fff0f1}
+    .sudoku-number:focus-visible,.sudoku-action:focus-visible{outline:3px solid #c68e9a;outline-offset:2px}
+    .sudoku-number-clear{grid-column:span 3;min-height:38px;font-size:12px;font-weight:700}
+    .sudoku-feedback{min-height:42px;margin:0;padding:10px 11px;border-radius:10px;background:#f8f3ed;color:#81736d;font-size:11px;line-height:1.55}
+    .sudoku-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .sudoku-action{min-height:42px;padding:0 16px;border:1px solid #e3c9aa;border-radius:12px;background:#fff0d9;color:#765a3e;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+    .sudoku-action:hover{filter:brightness(.97)}
+    .sudoku-save-note{margin:16px 0 0;color:#ad9f98;font-size:10px;text-align:right}
+    .sudoku-success-copy{margin:17px 0 0;color:#746761;font:16px/1.7 Georgia,"Times New Roman",serif}
+    @media(max-width:760px){.sudoku-layout{grid-template-columns:1fr}.sudoku-side{padding:13px}.sudoku-number-pad{grid-template-columns:repeat(9,minmax(0,1fr))}.sudoku-number{min-height:42px}.sudoku-number-clear{grid-column:span 9}}
+    @media(max-width:560px){.sudoku-dialog{padding:19px 13px}.sudoku-cell{font-size:clamp(15px,4.4vw,22px)}.sudoku-number{min-height:38px;font-size:16px}.sudoku-side{gap:10px}}
+
     .letter-signature {
       margin:16px 0 0 !important;
       color:#58624f;
@@ -300,7 +316,6 @@
       .letter-layer { padding:9px; }
       .letter-paper { width:100%; max-height:96vh; padding:24px 18px 22px; }
       .letter-heading { margin-right:37px; }
-      .letter-sudoku { width:100%; }
     }
 
     .back-link {
@@ -429,44 +444,74 @@
   </div>
 
   <div class="letter-layer" id="letter-layer" hidden>
-    <article
-      class="letter-paper"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="letter-heading"
-      aria-describedby="letter-body"
-    >
+    <article class="letter-paper" role="dialog" aria-modal="true" aria-labelledby="letter-heading" aria-describedby="letter-body">
       <button class="letter-close" id="letter-close" type="button" aria-label="Brief schließen">×</button>
       <p class="letter-topline">Eine zurückgelassene Notiz</p>
       <h2 class="letter-heading" id="letter-heading">Für denjenigen, der diesen Zettel findet</h2>
-
       <div class="letter-body" id="letter-body">
-        <p>Ich sitze schon eine ganze Weile an diesem Zahlenrätsel. Es heißt <strong>Sudoku</strong>. Eigentlich sehen die Regeln ganz einfach aus, aber ich komme einfach nicht weiter.</p>
-
+        <p>Ich sitze schon eine ganze Weile an diesem Zahlenrätsel. Es heißt <strong>Sudoku</strong>. Ich habe bereits ein paar Zahlen eingetragen, aber bei dem Feld rechts neben der 3 in der obersten Zeile komme ich einfach nicht weiter.</p>
         <p>Falls du es versuchen möchtest, hier sind die Regeln:</p>
         <ol class="letter-rules">
-          <li>In jeder waagerechten Zeile müssen die Zahlen 1 bis 9 genau einmal vorkommen.</li>
-          <li>In jeder senkrechten Spalte müssen die Zahlen 1 bis 9 ebenfalls genau einmal vorkommen.</li>
-          <li>Auch jeder dick umrandete 3 × 3-Block muss die Zahlen 1 bis 9 genau einmal enthalten.</li>
+          <li><strong>Jede Zeile:</strong> In jeder waagerechten Zeile müssen die Zahlen 1 bis 9 genau einmal vorkommen.</li>
+          <li><strong>Jede Spalte:</strong> Auch senkrecht darf jede Zahl von 1 bis 9 nur einmal vorkommen.</li>
+          <li><strong>Jeder Block:</strong> Die neun dick umrandeten 3 × 3-Blöcke müssen ebenfalls jeweils die Zahlen 1 bis 9 enthalten.</li>
         </ol>
-
-        <p>Die Zahlen, die schon im Raster stehen, sind feste Hinweise. Sie dürfen nicht verändert werden. Die leeren Felder müssen so ergänzt werden, dass keine Zahl in einer Zeile, Spalte oder einem Block doppelt vorkommt.</p>
-
-        <p>Ich habe schon angefangen und einige Zahlen eingetragen. An dem blau markierten Feld bin ich allerdings hängen geblieben. Vielleicht entdeckst du, was ich übersehen habe.</p>
-
-        <p>Viel Glück! Ich hoffe, du bist besser darin als ich.</p>
+        <p>Die Zahlen, die schon im Raster stehen, sind feste Hinweise und lassen sich nicht verändern. Alle leeren Felder müssen so ergänzt werden, dass sich in keiner Zeile, Spalte oder in einem 3 × 3-Block eine Zahl wiederholt.</p>
+        <p><strong>So spielst du:</strong> Wähle ein leeres Feld im Sudoku aus und tippe anschließend auf die gewünschte Zahl. Du kannst die Zahlen auch über deine Tastatur eingeben. Mit „Löschen“ kannst du einen Eintrag wieder entfernen. Dein Fortschritt wird automatisch gespeichert.</p>
+        <p>Vielleicht siehst du ja, was ich übersehen habe. Ich wäre dir wirklich dankbar!</p>
         <p class="letter-signature">Dunja</p>
       </div>
-
-      <p class="letter-sudoku-label">Das Rätsel, an dem ich feststecke</p>
-      <img
-        class="letter-sudoku"
-        src="assets/dunja-sudoku.webp"
-        alt="Dunjas Sudoku mit bereits eingetragenen Zahlen und einem blau markierten leeren Feld."
-        loading="lazy"
-        draggable="false"
-      >
+      <div class="letter-start-row">
+        <button class="crossword-primary" id="letter-start" type="button">Sudoku starten ♡</button>
+      </div>
     </article>
+  </div>
+
+  <div class="crossword-overlay sudoku-layer" id="sudoku-layer" hidden>
+    <section class="crossword-dialog sudoku-dialog" role="dialog" aria-modal="true" aria-labelledby="sudoku-title">
+      <header class="crossword-header">
+        <div>
+          <p class="crossword-eyebrow">RÄTSEL 02 · DUNJAS NOTIZ</p>
+          <h2 id="sudoku-title">Dunjas Sudoku</h2>
+          <p class="crossword-subtitle">Fülle das 9 × 9-Raster mit den Zahlen 1 bis 9.</p>
+        </div>
+        <button class="crossword-close" id="sudoku-close" type="button" aria-label="Zum Brief zurück">×</button>
+      </header>
+      <div class="sudoku-layout">
+        <section class="sudoku-board-column" aria-label="Sudoku-Spielfeld">
+          <div class="sudoku-board-frame"><div class="sudoku-grid" id="sudoku-grid" role="group" aria-label="Sudoku mit neun Zeilen und neun Spalten"></div></div>
+          <p class="sudoku-save-note">Deine Einträge werden automatisch gespeichert.</p>
+        </section>
+        <aside class="sudoku-side" aria-label="Zahlenauswahl und Kontrolle">
+          <p class="sudoku-side-title">ZAHL AUSWÄHLEN</p>
+          <p class="sudoku-side-copy">Wähle zuerst ein leeres Feld und tippe danach auf eine Zahl. Die vorgegebenen Zahlen sind gesperrt.</p>
+          <div class="sudoku-number-pad" id="sudoku-number-pad" aria-label="Zahlenpad">
+            <button class="sudoku-number" type="button" data-number="1">1</button>
+            <button class="sudoku-number" type="button" data-number="2">2</button>
+            <button class="sudoku-number" type="button" data-number="3">3</button>
+            <button class="sudoku-number" type="button" data-number="4">4</button>
+            <button class="sudoku-number" type="button" data-number="5">5</button>
+            <button class="sudoku-number" type="button" data-number="6">6</button>
+            <button class="sudoku-number" type="button" data-number="7">7</button>
+            <button class="sudoku-number" type="button" data-number="8">8</button>
+            <button class="sudoku-number" type="button" data-number="9">9</button>
+            <button class="sudoku-number sudoku-number-clear" id="sudoku-clear" type="button">⌫ Zahl löschen</button>
+          </div>
+          <p class="sudoku-feedback" id="sudoku-feedback" role="status" aria-live="polite">Das blau markierte Feld ist ausgewählt. Trage dort eine Zahl ein.</p>
+          <div class="sudoku-actions"><button class="sudoku-action" id="sudoku-check" type="button">Lösung prüfen</button></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <div class="crossword-overlay" id="sudoku-success-layer" hidden>
+    <section class="crossword-dialog crossword-finish-dialog" role="dialog" aria-modal="true" aria-labelledby="sudoku-success-title">
+      <p class="crossword-eyebrow">DUNJAS SUDOKU · GELÖST</p>
+      <h2 id="sudoku-success-title">Du hast es geschafft!</h2>
+      <p class="sudoku-success-copy">„Du hast es wirklich gelöst! Ich saß schon ewig an diesem Sudoku. Vielen, vielen Dank!“</p>
+      <p class="crossword-quote-speaker">Dunja</p>
+      <div class="crossword-dialog-actions"><button class="crossword-primary" id="sudoku-success-close" type="button">Zurück ins Zimmer ♡</button></div>
+    </section>
   </div>
 
   <div class="lock-modal-layer" id="lock-modal-layer" hidden>
@@ -609,31 +654,199 @@
     });
 
 
-    const letterLayer = document.querySelector("#letter-layer");
-    const letterClose = document.querySelector("#letter-close");
+    const letterLayer=document.querySelector("#letter-layer");
+    const letterClose=document.querySelector("#letter-close");
+    const letterStart=document.querySelector("#letter-start");
+    const sudokuLayer=document.querySelector("#sudoku-layer");
+    const sudokuGrid=document.querySelector("#sudoku-grid");
+    const sudokuFeedback=document.querySelector("#sudoku-feedback");
+    const sudokuSuccessLayer=document.querySelector("#sudoku-success-layer");
+    const sudokuProgressKey="starsite-haus2-sudoku-progress";
+    const sudokuCompleteKey="starsite-haus2-sudoku-complete";
+    const sudokuGivens=[
+      8,3,0,0,0,5,6,0,9, 0,4,0,0,3,0,0,2,0, 6,0,2,9,4,8,0,3,0,
+      0,0,0,3,0,0,9,0,0, 7,6,0,0,9,2,1,0,0, 9,2,0,0,1,6,3,7,4,
+      0,0,0,0,0,9,7,5,0, 0,9,6,7,0,4,0,0,0, 0,5,0,0,0,0,0,9,6
+    ];
+    const sudokuGivenIndexes=new Set(sudokuGivens.map((value,index)=>value?index:-1).filter(index=>index>=0));
+    let sudokuValues=sudokuGivens.slice(), sudokuButtons=[], selectedSudokuIndex=2;
 
-    function openLetter() {
-      lastFocusedElement = document.activeElement;
-      letterLayer.hidden = false;
-      scene.inert = true;
-      letterClose.focus();
+    function isSudokuAlreadySolved(){
+      try{return localStorage.getItem(sudokuCompleteKey)==="true";}catch(error){return false;}
     }
-
-    function closeLetter() {
-      letterLayer.hidden = true;
-      scene.inert = false;
-      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
-        lastFocusedElement.focus();
+    function openLetter(){
+      lastFocusedElement=document.activeElement;
+      const done=isSudokuAlreadySolved();
+      letterStart.disabled=done;
+      letterStart.textContent=done?"Sudoku bereits gelöst ✓":"Sudoku starten ♡";
+      letterLayer.hidden=false; scene.inert=true; letterClose.focus();
+    }
+    function closeLetter(){
+      letterLayer.hidden=true; scene.inert=false;
+      if(lastFocusedElement&&typeof lastFocusedElement.focus==="function")lastFocusedElement.focus();
+    }
+    function saveSudokuProgress(){
+      const values=sudokuValues.map((value,index)=>sudokuGivenIndexes.has(index)?0:value);
+      try{localStorage.setItem(sudokuProgressKey,JSON.stringify(values));}
+      catch(error){sudokuFeedback.textContent="Dein Browser konnte den Fortschritt gerade nicht speichern.";}
+    }
+    function loadSudokuProgress(){
+      sudokuValues=sudokuGivens.slice();
+      try{
+        const saved=JSON.parse(localStorage.getItem(sudokuProgressKey)||"null");
+        if(Array.isArray(saved)&&saved.length===81)saved.forEach((value,index)=>{
+          if(sudokuGivenIndexes.has(index))return;
+          const digit=Number(value);
+          sudokuValues[index]=Number.isInteger(digit)&&digit>=1&&digit<=9?digit:0;
+        });
+      }catch(error){sudokuValues=sudokuGivens.slice();}
+    }
+    function sudokuConflictIndexes(){
+      const conflicts=new Set();
+      const checkGroup=indexes=>{
+        const positions=new Map();
+        indexes.forEach(index=>{
+          const digit=sudokuValues[index]; if(!digit)return;
+          if(!positions.has(digit))positions.set(digit,[]);
+          positions.get(digit).push(index);
+        });
+        positions.forEach(dupes=>{if(dupes.length>1)dupes.forEach(index=>conflicts.add(index));});
+      };
+      for(let row=0;row<9;row++)checkGroup(Array.from({length:9},(_,col)=>row*9+col));
+      for(let col=0;col<9;col++)checkGroup(Array.from({length:9},(_,row)=>row*9+col));
+      for(let br=0;br<3;br++)for(let bc=0;bc<3;bc++){
+        const indexes=[];
+        for(let row=br*3;row<br*3+3;row++)for(let col=bc*3;col<bc*3+3;col++)indexes.push(row*9+col);
+        checkGroup(indexes);
       }
+      return conflicts;
     }
-
-    document.querySelector("#note-hotspot").addEventListener("click", openLetter);
-    letterClose.addEventListener("click", closeLetter);
-    letterLayer.addEventListener("click", event => {
-      if (event.target === letterLayer) closeLetter();
+    function sameSudokuBlock(a,b){
+      return Math.floor(Math.floor(a/9)/3)===Math.floor(Math.floor(b/9)/3)
+        &&Math.floor((a%9)/3)===Math.floor((b%9)/3);
+    }
+    function renderSudokuGrid(){
+      const conflicts=sudokuConflictIndexes();
+      sudokuButtons.forEach((button,index)=>{
+        const row=Math.floor(index/9),col=index%9;
+        const sr=Math.floor(selectedSudokuIndex/9),sc=selectedSudokuIndex%9;
+        const value=sudokuValues[index];
+        button.textContent=value?String(value):"";
+        button.classList.toggle("is-given",sudokuGivenIndexes.has(index));
+        button.classList.toggle("is-entry",!sudokuGivenIndexes.has(index)&&value!==0);
+        button.classList.toggle("is-related",index!==selectedSudokuIndex&&(row===sr||col===sc||sameSudokuBlock(index,selectedSudokuIndex)));
+        button.classList.toggle("is-selected",index===selectedSudokuIndex);
+        button.classList.toggle("is-conflict",conflicts.has(index));
+        button.setAttribute("aria-pressed",String(index===selectedSudokuIndex));
+        button.setAttribute("aria-label",(sudokuGivenIndexes.has(index)?"Vorgegebene Zahl ":"Feld ")+(value||"leer")+", Zeile "+(row+1)+", Spalte "+(col+1));
+      });
+    }
+    function selectSudokuCell(index,focus=false){
+      if(index<0||index>=81)return;
+      selectedSudokuIndex=index;renderSudokuGrid();
+      if(focus&&sudokuButtons[index])sudokuButtons[index].focus();
+    }
+    function nextSudokuEmpty(from){
+      for(let step=1;step<=81;step++){
+        const index=(from+step)%81;
+        if(!sudokuGivenIndexes.has(index)&&sudokuValues[index]===0)return index;
+      }
+      return from;
+    }
+    function enterSudokuDigit(digit){
+      if(sudokuGivenIndexes.has(selectedSudokuIndex)){
+        sudokuFeedback.textContent="Diese Zahl ist bereits vorgegeben. Wähle ein leeres Feld aus.";return;
+      }
+      sudokuValues[selectedSudokuIndex]=digit;saveSudokuProgress();renderSudokuGrid();
+      sudokuFeedback.textContent=sudokuConflictIndexes().size
+        ?"Hier stimmt etwas noch nicht: In einer Zeile, Spalte oder einem 3 × 3-Block wiederholt sich eine Zahl."
+        :"Zahl eingetragen. Du kannst direkt mit dem nächsten leeren Feld weitermachen.";
+      const next=nextSudokuEmpty(selectedSudokuIndex);
+      if(next!==selectedSudokuIndex)selectSudokuCell(next,true);
+    }
+    function clearSudokuCell(){
+      if(sudokuGivenIndexes.has(selectedSudokuIndex)){
+        sudokuFeedback.textContent="Vorgegebene Zahlen können nicht gelöscht werden.";return;
+      }
+      sudokuValues[selectedSudokuIndex]=0;saveSudokuProgress();renderSudokuGrid();
+      sudokuFeedback.textContent="Das Feld ist wieder leer.";
+      if(sudokuButtons[selectedSudokuIndex])sudokuButtons[selectedSudokuIndex].focus();
+    }
+    function moveSudokuSelection(dr,dc){
+      const row=Math.max(0,Math.min(8,Math.floor(selectedSudokuIndex/9)+dr));
+      const col=Math.max(0,Math.min(8,selectedSudokuIndex%9+dc));
+      selectSudokuCell(row*9+col,true);
+    }
+    function buildSudoku(){
+      loadSudokuProgress();sudokuButtons=[];sudokuGrid.replaceChildren();
+      sudokuGivens.forEach((_,index)=>{
+        const row=Math.floor(index/9),col=index%9;
+        const button=document.createElement("button");
+        button.type="button";button.className="sudoku-cell";
+        if(col===2||col===5)button.classList.add("sudoku-box-right");
+        if(row===2||row===5)button.classList.add("sudoku-box-bottom");
+        button.dataset.index=String(index);
+        button.addEventListener("click",()=>selectSudokuCell(index,false));
+        button.addEventListener("keydown",event=>{
+          if(/^[1-9]$/.test(event.key)){event.preventDefault();enterSudokuDigit(Number(event.key));}
+          else if(["Backspace","Delete","0"].includes(event.key)){event.preventDefault();clearSudokuCell();}
+          else if(event.key==="ArrowUp"){event.preventDefault();moveSudokuSelection(-1,0);}
+          else if(event.key==="ArrowDown"){event.preventDefault();moveSudokuSelection(1,0);}
+          else if(event.key==="ArrowLeft"){event.preventDefault();moveSudokuSelection(0,-1);}
+          else if(event.key==="ArrowRight"){event.preventDefault();moveSudokuSelection(0,1);}
+        });
+        sudokuButtons.push(button);sudokuGrid.append(button);
+      });
+      selectedSudokuIndex=2;
+      if(sudokuValues[2]!==0){
+        const first=sudokuValues.findIndex((value,index)=>!sudokuGivenIndexes.has(index)&&value===0);
+        if(first>=0)selectedSudokuIndex=first;
+      }
+      renderSudokuGrid();
+    }
+    function openSudoku(){
+      if(isSudokuAlreadySolved())return;
+      buildSudoku();letterLayer.hidden=true;sudokuLayer.hidden=false;scene.inert=true;
+      if(sudokuButtons[selectedSudokuIndex])sudokuButtons[selectedSudokuIndex].focus();
+    }
+    function closeSudoku(){
+      sudokuLayer.hidden=true;letterLayer.hidden=false;scene.inert=true;letterStart.focus();
+    }
+    function finishSudoku(){
+      try{localStorage.setItem(sudokuCompleteKey,"true");localStorage.removeItem(sudokuProgressKey);}
+      catch(error){sudokuFeedback.textContent="Das Sudoku ist gelöst, aber dein Browser konnte den Erfolg nicht speichern.";}
+      sudokuLayer.hidden=true;sudokuSuccessLayer.hidden=false;
+      document.querySelector("#sudoku-success-close").focus();
+    }
+    function checkSudoku(){
+      const conflicts=sudokuConflictIndexes();
+      if(conflicts.size){
+        sudokuFeedback.textContent="Einige Zahlen wiederholen sich noch in einer Zeile, Spalte oder einem 3 × 3-Block. Die betroffenen Felder sind rot markiert.";
+        renderSudokuGrid();return;
+      }
+      const empty=sudokuValues.filter(value=>value===0).length;
+      if(empty){sudokuFeedback.textContent="Noch "+empty+" Felder sind leer. Das sieht bisher gut aus, aber ein paar Zahlen fehlen noch.";return;}
+      sudokuFeedback.textContent="Alle Reihen, Spalten und Blöcke stimmen. Das Sudoku ist gelöst!";finishSudoku();
+    }
+    letterStart.addEventListener("click",openSudoku);
+    document.querySelector("#note-hotspot").addEventListener("click",openLetter);
+    letterClose.addEventListener("click",closeLetter);
+    letterLayer.addEventListener("click",event=>{if(event.target===letterLayer)closeLetter();});
+    letterLayer.addEventListener("keydown",event=>{if(event.key==="Escape")closeLetter();});
+    document.querySelectorAll(".sudoku-number[data-number]").forEach(button=>button.addEventListener("click",()=>enterSudokuDigit(Number(button.dataset.number))));
+    document.querySelector("#sudoku-clear").addEventListener("click",clearSudokuCell);
+    document.querySelector("#sudoku-check").addEventListener("click",checkSudoku);
+    document.querySelector("#sudoku-close").addEventListener("click",closeSudoku);
+    sudokuLayer.addEventListener("click",event=>{if(event.target===sudokuLayer)closeSudoku();});
+    sudokuLayer.addEventListener("keydown",event=>{if(event.key==="Escape")closeSudoku();});
+    document.querySelector("#sudoku-success-close").addEventListener("click",()=>{
+      sudokuSuccessLayer.hidden=true;letterLayer.hidden=true;scene.inert=false;document.querySelector("#note-hotspot").focus();
     });
-    letterLayer.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeLetter();
+    sudokuSuccessLayer.addEventListener("click",event=>{
+      if(event.target===sudokuSuccessLayer){sudokuSuccessLayer.hidden=true;letterLayer.hidden=true;scene.inert=false;}
+    });
+    sudokuSuccessLayer.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){sudokuSuccessLayer.hidden=true;letterLayer.hidden=true;scene.inert=false;document.querySelector("#note-hotspot").focus();}
     });
 
     document.querySelector("#glass-table-hotspot").addEventListener("click", () => {

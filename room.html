@@ -318,7 +318,7 @@
 
     rightDoorHotspot.addEventListener("click", () => {
       if (updateRightDoorState()) {
-        showDialogue("Der GrafittiKey passt! Die rechte Tür ist jetzt aufgeschlossen. Dahinter wartet ein weiterer Raum, den wir später noch gestalten.");
+        window.location.href = "haus2.html";
       } else {
         showDialogue(lockedDoorMessage);
       }

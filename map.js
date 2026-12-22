@@ -32,9 +32,9 @@
     },
     Item004: {
       id: "Item004",
-      name: "Item4",
+      name: "???Key",
       image: "assets/items/Item004.png?v=1",
-      alt: "Item4"
+      alt: "???Key"
     },
     Item005: {
       id: "Item005",
@@ -44,9 +44,9 @@
     },
     Item013: {
       id: "Item013",
-      name: "Item13",
+      name: "Angel",
       image: "assets/items/Item013.png?v=1",
-      alt: "Item13"
+      alt: "Angel"
     }
   };
 

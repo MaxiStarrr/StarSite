@@ -7,6 +7,8 @@
   const roomsKey = "starsite-visited-rooms";
   const unlockedKey = "starsite-map-unlocked";
   const inventoryKey = "starsite-inventory-items";
+  const currencyKey = "starsite-currency-balances";
+  const currenciesUnlockedKey = "starsite-currencies-unlocked";
 
   // Stable item IDs: future sprites can be added here without changing existing IDs.
   const itemCatalog = {
@@ -27,6 +29,18 @@
       name: "Fischschlüssel",
       image: "assets/items/Item002.png?v=3",
       alt: "Blau-grauer Fischgräten-Schlüssel"
+    },
+    Item005: {
+      id: "Item005",
+      name: "Item05",
+      image: "assets/items/Item005.png",
+      alt: "Item05"
+    },
+    Item013: {
+      id: "Item013",
+      name: "Item13",
+      image: "assets/items/Item013.png",
+      alt: "Item13"
     }
   };
 
@@ -45,6 +59,91 @@
     return getInventory().includes(itemId);
   }
 
+  function getCurrencyBalances() {
+    const defaults = { question: 0, fish: 0 };
+    try {
+      const saved = JSON.parse(localStorage.getItem(currencyKey) || "{}");
+      return {
+        question: Number.isSafeInteger(saved.question) && saved.question >= 0 ? saved.question : 0,
+        fish: Number.isSafeInteger(saved.fish) && saved.fish >= 0 ? saved.fish : 0
+      };
+    } catch (error) {
+      console.warn("StarSite: Münzbestand konnte nicht gelesen werden.", error);
+      return defaults;
+    }
+  }
+
+  function areCurrenciesUnlocked() {
+    try {
+      return localStorage.getItem(currenciesUnlockedKey) === "true";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function saveCurrencyBalances(balances) {
+    try {
+      localStorage.setItem(currencyKey, JSON.stringify(balances));
+      return true;
+    } catch (error) {
+      console.warn("StarSite: Münzbestand konnte nicht gespeichert werden.", error);
+      return false;
+    }
+  }
+
+  function notifyCurrencyUpdate() {
+    renderInventory();
+    window.dispatchEvent(new CustomEvent("starsite:currency-updated", {
+      detail: { balances: getCurrencyBalances() }
+    }));
+  }
+
+  function unlockCurrencies() {
+    try {
+      localStorage.setItem(currenciesUnlockedKey, "true");
+      if (localStorage.getItem(currencyKey) === null) {
+        saveCurrencyBalances({ question: 0, fish: 0 });
+      }
+      notifyCurrencyUpdate();
+      return true;
+    } catch (error) {
+      console.warn("StarSite: Währungen konnten nicht freigeschaltet werden.", error);
+      return false;
+    }
+  }
+
+  function getCurrencyBalance(currencyId) {
+    const balances = getCurrencyBalances();
+    return Object.prototype.hasOwnProperty.call(balances, currencyId) ? balances[currencyId] : 0;
+  }
+
+  function changeCurrency(currencyId, amount) {
+    if (!["question", "fish"].includes(currencyId) || !Number.isSafeInteger(amount) || amount <= 0) {
+      return false;
+    }
+    const balances = getCurrencyBalances();
+    if (balances[currencyId] + amount > Number.MAX_SAFE_INTEGER) return false;
+    balances[currencyId] += amount;
+    if (!saveCurrencyBalances(balances)) return false;
+    if (!areCurrenciesUnlocked()) {
+      try { localStorage.setItem(currenciesUnlockedKey, "true"); } catch (error) {}
+    }
+    notifyCurrencyUpdate();
+    return true;
+  }
+
+  function spendCurrency(currencyId, amount) {
+    if (!["question", "fish"].includes(currencyId) || !Number.isSafeInteger(amount) || amount <= 0) {
+      return false;
+    }
+    const balances = getCurrencyBalances();
+    if (balances[currencyId] < amount) return false;
+    balances[currencyId] -= amount;
+    if (!saveCurrencyBalances(balances)) return false;
+    notifyCurrencyUpdate();
+    return true;
+  }
+
   function renderInventory() {
     const count = document.querySelector("#inventory-count");
     const list = document.querySelector("#inventory-items");
@@ -53,6 +152,11 @@
     const items = getInventory();
     count.textContent = String(items.length);
     list.replaceChildren();
+
+    const balances = getCurrencyBalances();
+    inventoryCurrencySection.hidden = !areCurrenciesUnlocked();
+    questionCurrencyValue.textContent = String(balances.question);
+    fishCurrencyValue.textContent = String(balances.fish);
 
     if (items.length === 0) {
       const empty = document.createElement("p");
@@ -71,6 +175,13 @@
       image.src = itemData.image;
       image.alt = itemData.alt;
       image.draggable = false;
+      image.addEventListener("error", () => {
+        const placeholder = document.createElement("span");
+        placeholder.className = "inventory-item-placeholder";
+        placeholder.textContent = itemData.id.replace("Item", "");
+        placeholder.setAttribute("aria-label", itemData.name + " Bild folgt");
+        image.replaceWith(placeholder);
+      }, { once: true });
       const name = document.createElement("span");
       name.className = "inventory-item-name";
       name.textContent = itemData.name;
@@ -110,7 +221,12 @@
   window.StarSiteInventory = {
     add: addInventoryItem,
     has: hasInventoryItem,
-    list: getInventory
+    list: getInventory,
+    unlockCurrencies,
+    getCurrencyBalance,
+    getCurrencies: getCurrencyBalances,
+    addCurrency: changeCurrency,
+    spendCurrency
   };
 
   const inventory = document.createElement("aside");
@@ -129,7 +245,36 @@
   inventoryItems.className = "inventory-items";
   inventoryItems.id = "inventory-items";
 
-  inventoryPanel.append(inventoryHeading, inventoryItems);
+  const inventoryCurrencySection = document.createElement("section");
+  inventoryCurrencySection.className = "inventory-currencies";
+  inventoryCurrencySection.hidden = true;
+
+  const inventoryCurrencyHeading = document.createElement("p");
+  inventoryCurrencyHeading.className = "inventory-currency-heading";
+  inventoryCurrencyHeading.textContent = "DEINE MÜNZEN";
+
+  const currencyList = document.createElement("div");
+  currencyList.className = "inventory-currency-list";
+
+  const questionCurrencyRow = document.createElement("div");
+  questionCurrencyRow.className = "inventory-currency-row";
+  const questionCurrencyName = document.createElement("span");
+  questionCurrencyName.textContent = "?-Coins";
+  const questionCurrencyValue = document.createElement("strong");
+  questionCurrencyValue.textContent = "0";
+  questionCurrencyRow.append(questionCurrencyName, questionCurrencyValue);
+
+  const fishCurrencyRow = document.createElement("div");
+  fishCurrencyRow.className = "inventory-currency-row";
+  const fishCurrencyName = document.createElement("span");
+  fishCurrencyName.textContent = "Fisch-Coins";
+  const fishCurrencyValue = document.createElement("strong");
+  fishCurrencyValue.textContent = "0";
+  fishCurrencyRow.append(fishCurrencyName, fishCurrencyValue);
+
+  currencyList.append(questionCurrencyRow, fishCurrencyRow);
+  inventoryCurrencySection.append(inventoryCurrencyHeading, currencyList);
+  inventoryPanel.append(inventoryHeading, inventoryCurrencySection, inventoryItems);
 
   const inventoryToggle = document.createElement("button");
   inventoryToggle.className = "inventory-toggle";

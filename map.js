@@ -10,7 +10,7 @@
   const currencyKey = "starsite-currency-balances";
   const currenciesUnlockedKey = "starsite-currencies-unlocked";
   const fishingCatchesKey = "starsite-fishing-catches";
-  const fishingAtlasPath = "assets/Angelbares-atlas-alpha.png?v=2";
+  const fishingAtlasPath = "assets/Angelbares-atlas-alpha.png?v=3";
 
   // Stable item IDs: future sprites can be added here without changing existing IDs.
   const itemCatalog = {
@@ -67,12 +67,19 @@
     const sprite = fishingSprites[fishId];
     if (!sprite || !element) return false;
 
-    const scale = Math.min(maxWidth / sprite.width, maxHeight / sprite.height);
-    const displayWidth = sprite.width * scale;
-    const displayHeight = sprite.height * scale;
+    // The compressed, valid atlas is 240 x 160. Sprite coordinates above are
+    // stored relative to the original 360 x 240 artwork and scaled here.
+    const atlasRatio = 2 / 3;
+    const sourceX = sprite.x * atlasRatio;
+    const sourceY = sprite.y * atlasRatio;
+    const sourceWidth = sprite.width * atlasRatio;
+    const sourceHeight = sprite.height * atlasRatio;
+    const scale = Math.min(maxWidth / sourceWidth, maxHeight / sourceHeight);
+    const displayWidth = sourceWidth * scale;
+    const displayHeight = sourceHeight * scale;
 
-    // Use a real <img> inside a clipped viewport instead of CSS background
-    // positioning. This is more reliable for transparent PNG sprite sheets.
+    // Use a real <img> inside a clipped viewport. This avoids background
+    // sprite rendering inconsistencies and keeps the transparent edges intact.
     element.replaceChildren();
     element.style.position = "relative";
     element.style.display = "block";
@@ -93,10 +100,10 @@
     image.decoding = "async";
     image.style.position = "absolute";
     image.style.display = "block";
-    image.style.left = (-sprite.x * scale).toFixed(2) + "px";
-    image.style.top = (-sprite.y * scale).toFixed(2) + "px";
-    image.style.width = (360 * scale).toFixed(2) + "px";
-    image.style.height = (240 * scale).toFixed(2) + "px";
+    image.style.left = (-sourceX * scale).toFixed(2) + "px";
+    image.style.top = (-sourceY * scale).toFixed(2) + "px";
+    image.style.width = (240 * scale).toFixed(2) + "px";
+    image.style.height = (160 * scale).toFixed(2) + "px";
     image.style.maxWidth = "none";
     image.style.maxHeight = "none";
     image.style.objectFit = "fill";

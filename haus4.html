@@ -46,32 +46,39 @@
       background:rgba(31,39,55,.58);
       backdrop-filter:blur(3px);
     }
+    /* A normal StarSite message bubble, intentionally independent from
+       Mr. Fish's illustrated dialogue and shop windows. */
     .fishing-dialog {
       position:relative;
-      width:min(1240px,96vw,calc(86svh * 2360 / 1640));
-      aspect-ratio:2360 / 1640;
-      overflow:hidden;
-      background:#557cad url("assets/dialog2.png") center / 100% 100% no-repeat;
-      box-shadow:0 22px 65px rgba(0,0,0,.32);
+      width:min(690px,calc(100vw - 32px));
+      max-height:min(90svh,820px);
+      overflow:auto;
+      padding:24px;
+      border:1px solid #e8d8d1;
+      border-radius:20px;
+      background:rgba(255,254,253,.99);
+      color:#554b48;
+      box-shadow:0 16px 50px rgba(35,25,20,.24);
+      animation:fishing-bubble-arrive .2s ease both;
     }
     .fishing-content {
-      position:absolute;
-      top:9%;
-      left:34%;
-      width:63%;
-      height:82%;
+      position:relative;
+      inset:auto;
+      width:100%;
+      height:auto;
       display:flex;
       flex-direction:column;
       justify-content:center;
-      padding:clamp(16px,2vw,28px);
+      padding:0;
       color:#4e4b49;
     }
     .fishing-eyebrow {
       margin:0 0 9px;
-      color:#647da7;
-      font-size:clamp(9px,1vw,13px);
+      color:#b17c85;
+      font-size:10px;
       font-weight:800;
       letter-spacing:.16em;
+      text-transform:uppercase;
     }
     .fishing-title {
       margin:0 0 10px;
@@ -165,9 +172,17 @@
       margin:8px 0 0;
     }
     .fishing-result-sprite {
+      position:relative;
       display:block;
       margin:2px auto 5px;
-      background-repeat:no-repeat;
+      overflow:hidden;
+      flex:0 0 auto;
+    }
+    .fishing-result-sprite img {
+      display:block;
+      max-width:none;
+      max-height:none;
+      pointer-events:none;
     }
     .fishing-result-note {
       margin:0;
@@ -213,29 +228,31 @@
       from { opacity:.72; transform:scale(.99); }
       to { opacity:1; transform:scale(1.015); }
     }
+    @keyframes fishing-bubble-arrive {
+      from { opacity:0; transform:translateY(8px) scale(.99); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
     @media(max-width:600px) {
-      .fishing-overlay { padding:8px; }
-      .fishing-dialog { width:96vw; }
-      .fishing-content {
-        top:7%;
-        left:29%;
-        width:68%;
-        height:86%;
-        padding:8px;
+      .fishing-overlay { padding:10px; }
+      .fishing-dialog {
+        width:100%;
+        max-height:calc(100svh - 20px);
+        padding:17px 15px;
+        border-radius:16px;
       }
-      .fishing-eyebrow { margin-bottom:5px; font-size:7px; }
-      .fishing-title { margin-bottom:5px; font-size:clamp(15px,4vw,20px); }
-      .fishing-copy { font-size:clamp(9px,2.7vw,12px); line-height:1.42; }
-      .fishing-prompt { margin-top:8px; font-size:clamp(11px,3vw,15px); }
-      .fishing-countdown { height:5px; margin-top:8px; }
-      .fishing-timing { margin-top:10px; }
-      .fishing-track { height:24px; }
-      .fishing-marker { top:-6px; height:32px; width:5px; }
-      .fishing-bar-hint { margin-top:6px; font-size:8px; }
-      .fishing-result { margin-top:4px; }
-      .fishing-result-note { font-size:8px; }
-      .fishing-actions { margin-top:8px; }
-      .fishing-button { min-width:75px; min-height:30px; padding:0 9px; font-size:9px; }
+      .fishing-eyebrow { margin-bottom:6px; font-size:9px; }
+      .fishing-title { margin-bottom:7px; font-size:clamp(21px,5vw,27px); }
+      .fishing-copy { font-size:14px; line-height:1.5; }
+      .fishing-prompt { margin-top:10px; font-size:clamp(13px,3.8vw,17px); }
+      .fishing-countdown { height:6px; margin-top:10px; }
+      .fishing-timing { margin-top:13px; }
+      .fishing-track { height:27px; }
+      .fishing-marker { top:-6px; height:33px; width:5px; }
+      .fishing-bar-hint { margin-top:7px; font-size:9px; }
+      .fishing-result { margin-top:6px; }
+      .fishing-result-note { font-size:10px; }
+      .fishing-actions { margin-top:12px; }
+      .fishing-button { min-width:94px; min-height:36px; padding:0 12px; font-size:10px; }
     }
     @media(prefers-reduced-motion:reduce) {
       .fishing-prompt { animation:none; }

@@ -513,9 +513,9 @@
   <div class="crossword-overlay" id="sudoku-reward-layer" hidden>
     <section class="crossword-dialog crossword-finish-dialog" role="dialog" aria-modal="true" aria-labelledby="sudoku-reward-title">
       <p class="crossword-eyebrow">GEGENSTAND GEFUNDEN</p>
-      <h2 id="sudoku-reward-title">Ein Schlüssel!</h2>
-      <img class="sudoku-reward-image" src="assets/items/Item002.png?v=1" alt="Ein alter goldener Schlüssel">
-      <p class="sudoku-success-copy" id="sudoku-reward-description">Der Schlüssel lag tatsächlich die ganze Zeit unter dem Zettel. Er wurde deinem Inventar hinzugefügt.</p>
+      <h2 id="sudoku-reward-title">Ein Fischschlüssel!</h2>
+      <img class="sudoku-reward-image" src="assets/items/Item002.png?v=3" alt="Blau-grauer Fischgräten-Schlüssel">
+      <p class="sudoku-success-copy" id="sudoku-reward-description">Der Fischschlüssel lag tatsächlich die ganze Zeit unter dem Zettel. Er wurde deinem Inventar hinzugefügt.</p>
       <div class="crossword-dialog-actions"><button class="crossword-primary" id="sudoku-reward-close" type="button">Ins Inventar</button></div>
     </section>
   </div>
@@ -547,7 +547,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=17"></script>
+  <script src="map.js?v=18"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {
@@ -835,12 +835,12 @@
 
       const description=document.querySelector("#sudoku-reward-description");
       if(hasSudokuKey()){
-        description.textContent="Der Schlüssel liegt nun in deinem Inventar. Er könnte eine weitere Tür öffnen.";
+        description.textContent="Der Fischschlüssel liegt nun in deinem Inventar. Er könnte eine weitere Tür öffnen.";
       }else{
         const added=window.StarSiteInventory?.add("Item002")===true;
         description.textContent=added
           ?"Der Schlüssel lag tatsächlich die ganze Zeit unter dem Zettel. Er wurde deinem Inventar hinzugefügt."
-          :"Der Schlüssel lag unter dem Zettel. Das Inventar konnte ihn gerade nicht aufnehmen.";
+          :"Der Fischschlüssel lag unter dem Zettel. Das Inventar konnte ihn gerade nicht aufnehmen.";
       }
       document.querySelector("#sudoku-reward-close").focus();
     }

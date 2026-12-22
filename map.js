@@ -24,9 +24,9 @@
     },
     Item002: {
       id: "Item002",
-      name: "Schlüssel",
-      image: "assets/items/Item002.png?v=2",
-      alt: "Alter goldener Schlüssel"
+      name: "Fischschlüssel",
+      image: "assets/items/Item002.png?v=3",
+      alt: "Blau-grauer Fischgräten-Schlüssel"
     }
   };
 

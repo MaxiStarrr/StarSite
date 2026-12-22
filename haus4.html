@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#8aa995">
   <title>StarSite · Am Teich</title>
-  <link rel="stylesheet" href="map.css?v=13">
+  <link rel="stylesheet" href="map.css?v=15">
   <link rel="stylesheet" href="room.css?v=9">
   <style>
     :root { --room-background:#8aa995; }
@@ -28,8 +28,6 @@
       outline-offset:3px;
       background:rgba(255,255,255,.09);
     }
-
-    /* Broad pond area over the central water illustration. */
     #pond-hotspot {
       left:10%;
       top:15%;
@@ -37,14 +35,212 @@
       height:75%;
       clip-path:ellipse(48% 47% at 50% 50%);
     }
-
-    @media (max-width:600px) {
-      #pond-hotspot {
-        left:6%;
-        top:12%;
-        width:88%;
-        height:80%;
+    .fishing-overlay[hidden] { display:none !important; }
+    .fishing-overlay {
+      position:fixed;
+      z-index:160;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding:2vh 2vw;
+      background:rgba(31,39,55,.58);
+      backdrop-filter:blur(3px);
+    }
+    .fishing-dialog {
+      position:relative;
+      width:min(1240px,96vw,calc(86svh * 2360 / 1640));
+      aspect-ratio:2360 / 1640;
+      overflow:hidden;
+      background:#557cad url("assets/dialog2.png") center / 100% 100% no-repeat;
+      box-shadow:0 22px 65px rgba(0,0,0,.32);
+    }
+    .fishing-content {
+      position:absolute;
+      top:9%;
+      left:34%;
+      width:63%;
+      height:82%;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:clamp(16px,2vw,28px);
+      color:#4e4b49;
+    }
+    .fishing-eyebrow {
+      margin:0 0 9px;
+      color:#647da7;
+      font-size:clamp(9px,1vw,13px);
+      font-weight:800;
+      letter-spacing:.16em;
+    }
+    .fishing-title {
+      margin:0 0 10px;
+      color:#514a48;
+      font:400 clamp(23px,2.4vw,36px)/1.15 Georgia,"Times New Roman",serif;
+    }
+    .fishing-copy {
+      margin:0;
+      color:#625a56;
+      font:clamp(13px,1.25vw,18px)/1.55 Georgia,"Times New Roman",serif;
+      white-space:pre-line;
+    }
+    .fishing-prompt {
+      margin:17px 0 0;
+      color:#b25e69;
+      font:800 clamp(15px,1.6vw,23px)/1.2 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      letter-spacing:.08em;
+      text-align:center;
+      animation:fishing-pulse .7s ease-in-out infinite alternate;
+    }
+    .fishing-countdown {
+      height:8px;
+      margin:15px 0 0;
+      overflow:hidden;
+      border-radius:99px;
+      background:#e9dfd9;
+    }
+    .fishing-countdown[hidden],
+    .fishing-prompt[hidden],
+    .fishing-timing[hidden],
+    .fishing-result[hidden] { display:none !important; }
+    .fishing-countdown-fill {
+      width:100%;
+      height:100%;
+      border-radius:inherit;
+      background:#d98286;
+      transform-origin:left center;
+    }
+    .fishing-countdown-fill.is-running {
+      animation:fishing-countdown 2s linear forwards;
+    }
+    .fishing-timing {
+      width:min(540px,100%);
+      margin:20px auto 0;
+    }
+    .fishing-track {
+      position:relative;
+      width:100%;
+      height:32px;
+      overflow:visible;
+      border:3px solid #5b514c;
+      border-radius:5px;
+      background:#24272b;
+      box-shadow:inset 0 2px 6px rgba(0,0,0,.5),0 3px 0 rgba(68,58,50,.12);
+    }
+    .fishing-target {
+      position:absolute;
+      top:0;
+      bottom:0;
+      left:43%;
+      width:14%;
+      background:#4dba75;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 0 13px rgba(77,186,117,.46);
+    }
+    .fishing-marker {
+      position:absolute;
+      z-index:2;
+      top:-8px;
+      left:0;
+      width:6px;
+      height:42px;
+      border:1px solid #fff3e8;
+      border-radius:3px;
+      background:#e85f68;
+      box-shadow:0 0 9px rgba(232,95,104,.85);
+      transform:translateX(-50%);
+    }
+    .fishing-marker.is-moving {
+      animation:fishing-sweep 2.4s linear forwards;
+    }
+    .fishing-bar-hint {
+      margin:10px 0 0;
+      color:#887a73;
+      font:600 11px/1.5 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      text-align:center;
+    }
+    .fishing-result {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      margin:8px 0 0;
+    }
+    .fishing-result-sprite {
+      display:block;
+      margin:2px auto 5px;
+      background-repeat:no-repeat;
+    }
+    .fishing-result-note {
+      margin:0;
+      color:#897e79;
+      font:12px/1.55 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      text-align:center;
+    }
+    .fishing-actions {
+      display:flex;
+      justify-content:flex-end;
+      gap:9px;
+      margin-top:17px;
+    }
+    .fishing-button {
+      min-width:118px;
+      min-height:42px;
+      padding:0 18px;
+      border:0;
+      border-radius:12px;
+      background:#e9c2c9;
+      color:#674f56;
+      font:700 12px/1 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      cursor:pointer;
+      transition:background .16s ease,transform .16s ease;
+    }
+    .fishing-button:hover {
+      background:#edbbc4;
+      transform:translateY(-1px);
+    }
+    .fishing-button:focus-visible {
+      outline:3px solid #647da7;
+      outline-offset:3px;
+    }
+    @keyframes fishing-sweep {
+      from { left:0; }
+      to { left:100%; }
+    }
+    @keyframes fishing-countdown {
+      from { transform:scaleX(1); }
+      to { transform:scaleX(0); }
+    }
+    @keyframes fishing-pulse {
+      from { opacity:.72; transform:scale(.99); }
+      to { opacity:1; transform:scale(1.015); }
+    }
+    @media(max-width:600px) {
+      .fishing-overlay { padding:8px; }
+      .fishing-dialog { width:96vw; }
+      .fishing-content {
+        top:7%;
+        left:29%;
+        width:68%;
+        height:86%;
+        padding:8px;
       }
+      .fishing-eyebrow { margin-bottom:5px; font-size:7px; }
+      .fishing-title { margin-bottom:5px; font-size:clamp(15px,4vw,20px); }
+      .fishing-copy { font-size:clamp(9px,2.7vw,12px); line-height:1.42; }
+      .fishing-prompt { margin-top:8px; font-size:clamp(11px,3vw,15px); }
+      .fishing-countdown { height:5px; margin-top:8px; }
+      .fishing-timing { margin-top:10px; }
+      .fishing-track { height:24px; }
+      .fishing-marker { top:-6px; height:32px; width:5px; }
+      .fishing-bar-hint { margin-top:6px; font-size:8px; }
+      .fishing-result { margin-top:4px; }
+      .fishing-result-note { font-size:8px; }
+      .fishing-actions { margin-top:8px; }
+      .fishing-button { min-width:75px; min-height:30px; padding:0 9px; font-size:9px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .fishing-prompt { animation:none; }
+      .fishing-marker.is-moving,
+      .fishing-countdown-fill.is-running { animation-duration:.01ms; }
     }
   </style>
 </head>
@@ -61,78 +257,347 @@
         class="hotspot"
         id="pond-hotspot"
         type="button"
-        aria-label="Teich benutzen"
-        title="Teich"
+        aria-label="Am Teich angeln"
+        title="Angeln"
       ></button>
     </div>
   </main>
 
   <a class="back-link" href="haus3.html" aria-label="Zurück zum Raum des Fischmanns">← Zurück zu Mr. Fish</a>
 
-  <div class="dialogue-layer" id="dialogue-layer" hidden>
-    <section
-      class="dialogue"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="dialogue-speaker"
-      aria-describedby="dialogue-text"
-    >
-      <p class="speaker" id="dialogue-speaker">TEICH</p>
-      <p class="dialogue-text" id="dialogue-text"></p>
-      <div class="dialogue-actions">
-        <button class="dialogue-close" id="dialogue-close" type="button">Weiter</button>
+  <div class="fishing-overlay" id="fishing-overlay" hidden>
+    <section class="fishing-dialog" role="dialog" aria-modal="true" aria-labelledby="fishing-title" aria-describedby="fishing-copy">
+      <div class="fishing-content">
+        <p class="fishing-eyebrow">STAR SITE · AM TEICH</p>
+        <h2 class="fishing-title" id="fishing-title" tabindex="-1">Angeln</h2>
+        <p class="fishing-copy" id="fishing-copy" aria-live="polite"></p>
+        <p class="fishing-prompt" id="fishing-prompt" hidden></p>
+        <div class="fishing-countdown" id="fishing-countdown" hidden aria-hidden="true">
+          <div class="fishing-countdown-fill" id="fishing-countdown-fill"></div>
+        </div>
+        <div class="fishing-timing" id="fishing-timing" hidden>
+          <div class="fishing-track" id="fishing-track" aria-label="Triff den grünen Bereich">
+            <div class="fishing-target"></div>
+            <div class="fishing-marker" id="fishing-marker"></div>
+          </div>
+          <p class="fishing-bar-hint">LEERTASTE drücken, sobald der rote Strich im grünen Feld ist.</p>
+        </div>
+        <div class="fishing-result" id="fishing-result" hidden>
+          <div class="fishing-result-sprite" id="fishing-result-sprite"></div>
+          <p class="fishing-result-note" id="fishing-result-note"></p>
+        </div>
+        <div class="fishing-actions" id="fishing-actions">
+          <button class="fishing-button" id="fishing-action" type="button">Weiter</button>
+        </div>
       </div>
     </section>
   </div>
 
-  <script src="map.js?v=21"></script>
+  <script src="map.js?v=22"></script>
   <script>
-    const scene = document.querySelector("#scene");
-    const dialogueLayer = document.querySelector("#dialogue-layer");
-    const dialogueSpeaker = document.querySelector("#dialogue-speaker");
-    const dialogueText = document.querySelector("#dialogue-text");
-    const dialogueClose = document.querySelector("#dialogue-close");
-    const pondHotspot = document.querySelector("#pond-hotspot");
-    let lastFocusedElement = null;
+    (() => {
+      const scene = document.querySelector("#scene");
+      const pondHotspot = document.querySelector("#pond-hotspot");
+      const overlay = document.querySelector("#fishing-overlay");
+      const title = document.querySelector("#fishing-title");
+      const copy = document.querySelector("#fishing-copy");
+      const prompt = document.querySelector("#fishing-prompt");
+      const countdown = document.querySelector("#fishing-countdown");
+      const countdownFill = document.querySelector("#fishing-countdown-fill");
+      const timing = document.querySelector("#fishing-timing");
+      const marker = document.querySelector("#fishing-marker");
+      const result = document.querySelector("#fishing-result");
+      const resultSprite = document.querySelector("#fishing-result-sprite");
+      const resultNote = document.querySelector("#fishing-result-note");
+      const action = document.querySelector("#fishing-action");
 
-    function showPondMessage(message) {
-      lastFocusedElement = document.activeElement;
-      dialogueSpeaker.textContent = "TEICH";
-      dialogueText.textContent = message;
-      dialogueLayer.hidden = false;
-      scene.inert = true;
-      dialogueClose.focus();
-    }
+      const rulesKey = "starsite-fishing-rules-seen";
+      const waitMinimum = 5000;
+      const waitVariation = 5000;
+      const biteWindowDuration = 2000;
+      const sweepDuration = 2400;
+      const targetStart = 0.43;
+      const targetEnd = 0.57;
 
-    function closePondMessage() {
-      dialogueLayer.hidden = true;
-      scene.inert = false;
-      const focusTarget = lastFocusedElement && lastFocusedElement.isConnected
-        ? lastFocusedElement
-        : pondHotspot;
-      if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
-    }
+      let state = "idle";
+      let lastFocusedElement = null;
+      let waitTimer = null;
+      let biteTimer = null;
+      let sweepTimer = null;
+      let sweepStartedAt = 0;
+      let audioContext = null;
 
-    function hasFishingRod() {
-      return window.StarSiteInventory?.has("Item013") === true;
-    }
-
-    pondHotspot.addEventListener("click", () => {
-      if (!hasFishingRod()) {
-        showPondMessage("Der Teich sieht ruhig und geheimnisvoll aus. Ohne Angel kannst du hier allerdings nichts ausrichten. Vielleicht hat Mr. Fish eine passende Angel im Angebot.");
-        return;
+      function clearFishingTimers() {
+        window.clearTimeout(waitTimer);
+        window.clearTimeout(biteTimer);
+        window.clearTimeout(sweepTimer);
+        waitTimer = null;
+        biteTimer = null;
+        sweepTimer = null;
       }
 
-      showPondMessage("Du holst deine Angel hervor und wirfst sie in den Teich. Kleine Wellen breiten sich auf dem Wasser aus. Vielleicht beißt bald etwas an ...");
-    });
+      function showPanel(options) {
+        title.textContent = options.title || "Angeln";
+        copy.textContent = options.text || "";
+        prompt.hidden = !options.prompt;
+        prompt.textContent = options.prompt || "";
+        countdown.hidden = !options.countdown;
+        timing.hidden = !options.timing;
+        result.hidden = !options.resultSprite;
+        resultSprite.hidden = !options.resultSprite;
+        resultNote.textContent = options.resultNote || "";
+        action.hidden = !options.buttonText;
+        action.textContent = options.buttonText || "";
+        action.onclick = typeof options.buttonAction === "function"
+          ? options.buttonAction
+          : closeFishingPanel;
 
-    dialogueClose.addEventListener("click", closePondMessage);
-    dialogueLayer.addEventListener("click", event => {
-      if (event.target === dialogueLayer) closePondMessage();
-    });
-    dialogueLayer.addEventListener("keydown", event => {
-      if (event.key === "Escape") closePondMessage();
-    });
+        if (options.resultSprite && options.fishId) {
+          window.StarSiteInventory?.setFishingSprite?.(resultSprite, options.fishId, 220, 118);
+        } else {
+          resultSprite.removeAttribute("style");
+        }
+
+        overlay.hidden = false;
+        scene.inert = true;
+        if (options.focusButton && !action.hidden) action.focus();
+        else title.focus();
+      }
+
+      function closeFishingPanel() {
+        clearFishingTimers();
+        state = "idle";
+        overlay.hidden = true;
+        scene.inert = false;
+        const focusTarget = lastFocusedElement && lastFocusedElement.isConnected
+          ? lastFocusedElement
+          : pondHotspot;
+        if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
+      }
+
+      function showResult(titleText, message, buttonText, spriteId, note) {
+        clearFishingTimers();
+        state = "result";
+        showPanel({
+          title: titleText,
+          text: message,
+          buttonText: buttonText || "Weiter angeln",
+          buttonAction: closeFishingPanel,
+          resultSprite: Boolean(spriteId),
+          fishId: spriteId,
+          resultNote: note || "",
+          focusButton: true
+        });
+      }
+
+      function hasSeenRules() {
+        try {
+          return localStorage.getItem(rulesKey) === "true";
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function showRules() {
+        state = "rules";
+        showPanel({
+          title: "So funktioniert das Angeln",
+          text: "Wirf die Angel aus und warte 5 bis 10 Sekunden. Sobald etwas anbeißt, ertönt ein Signal. Dann hast du nur 2 Sekunden, um mit der Leertaste zu reagieren. Danach startet das Fang-Minispiel: Drücke die Leertaste genau dann, wenn der rote Strich durch den grünen Bereich läuft. Triffst du ihn, gehört der Fang dir!",
+          buttonText: "Verstanden, losangeln",
+          buttonAction: () => {
+            try { localStorage.setItem(rulesKey, "true"); } catch (error) {}
+            startWaiting();
+          },
+          focusButton: true
+        });
+      }
+
+      function playBiteSound() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        try {
+          if (!audioContext) audioContext = new AudioContextClass();
+          const playChime = () => {
+            const now = audioContext.currentTime;
+            [740, 988].forEach((frequency, index) => {
+              const oscillator = audioContext.createOscillator();
+              const gain = audioContext.createGain();
+              const start = now + index * 0.11;
+              oscillator.type = "sine";
+              oscillator.frequency.setValueAtTime(frequency, start);
+              gain.gain.setValueAtTime(0.0001, start);
+              gain.gain.exponentialRampToValueAtTime(0.16, start + 0.025);
+              gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
+              oscillator.connect(gain);
+              gain.connect(audioContext.destination);
+              oscillator.start(start);
+              oscillator.stop(start + 0.36);
+            });
+          };
+
+          if (audioContext.state === "suspended") {
+            audioContext.resume().then(playChime).catch(() => {});
+          } else {
+            playChime();
+          }
+        } catch (error) {
+          console.warn("StarSite: Der Anbiss-Sound konnte nicht abgespielt werden.", error);
+        }
+      }
+
+      function startWaiting() {
+        clearFishingTimers();
+        state = "waiting";
+        showPanel({
+          title: "Die Angel ist ausgeworfen",
+          text: "Die Schnur liegt ruhig auf dem Wasser. Es kann einen kleinen Moment dauern ...",
+          buttonText: "Abbrechen",
+          buttonAction: closeFishingPanel,
+          focusButton: true
+        });
+        waitTimer = window.setTimeout(startBite, waitMinimum + Math.random() * waitVariation);
+      }
+
+      function startBite() {
+        if (state !== "waiting") return;
+        state = "bite";
+        playBiteSound();
+        showPanel({
+          title: "ES BEISST!",
+          text: "Die Schnur zuckt! Reagiere schnell, bevor der Fisch wieder verschwindet.",
+          prompt: "JETZT LEERTASTE DRÜCKEN!",
+          countdown: true,
+          buttonText: "JETZT!",
+          buttonAction: startMinigame
+        });
+        countdownFill.classList.remove("is-running");
+        void countdownFill.offsetWidth;
+        countdownFill.classList.add("is-running");
+        biteTimer = window.setTimeout(() => {
+          showResult("Zu langsam!", "Der Fisch hat sich losgerissen und ist wieder abgetaucht.", "Noch einmal angeln");
+        }, biteWindowDuration);
+      }
+
+      function startMinigame() {
+        if (state !== "bite") return;
+        window.clearTimeout(biteTimer);
+        biteTimer = null;
+        state = "minigame";
+        showPanel({
+          title: "Hol ihn dir!",
+          text: "Einmal tief durchatmen und im richtigen Moment zuschlagen.",
+          prompt: "JETZT DEN GRÜNEN BEREICH TREFFEN",
+          timing: true,
+          buttonText: "Fangen",
+          buttonAction: attemptCatch,
+          focusButton: true
+        });
+        marker.classList.remove("is-moving");
+        void marker.offsetWidth;
+        sweepStartedAt = performance.now();
+        marker.classList.add("is-moving");
+        sweepTimer = window.setTimeout(() => {
+          showResult("Knapp daneben!", "Der richtige Moment ist vorbei. Der Fisch ist entkommen.", "Noch einmal angeln");
+        }, sweepDuration);
+      }
+
+      function chooseCatch() {
+        const roll = Math.random() * 100;
+        if (roll < 30) return "Angelbar01";
+        if (roll < 40) return "Angelbar02";
+        if (roll < 60) return "Angelbar03";
+        if (roll < 65) return "Angelbar04";
+        if (roll < 80) return "Angelbar05";
+        return "Angelbar06";
+      }
+
+      function attemptCatch() {
+        if (state !== "minigame") return;
+        const progress = Math.max(0, Math.min(1, (performance.now() - sweepStartedAt) / sweepDuration));
+        if (progress < targetStart || progress > targetEnd) {
+          showResult("Nicht ganz getroffen!", "Der Strich war noch nicht im grünen Feld. Der Fisch ist entwischt.", "Noch einmal angeln");
+          return;
+        }
+
+        clearFishingTimers();
+        const fishId = chooseCatch();
+        if (fishId === "Angelbar06") {
+          showResult(
+            "Eine Niete!",
+            "Du hast Angelbar06 an Land gezogen. Leider ist das nichts Brauchbares und wird deshalb nicht im Inventar abgelegt.",
+            "Weiter angeln",
+            fishId,
+            "Angelbar06 · Kein Inventargegenstand"
+          );
+          return;
+        }
+
+        const quantity = window.StarSiteInventory?.addFishingCatch?.(fishId);
+        if (!Number.isSafeInteger(quantity) || quantity < 1) {
+          showResult(
+            "Gefangen!",
+            "Du hast " + fishId + " erwischt. Das Speichern im Inventar hat diesmal leider nicht geklappt.",
+            "Weiter angeln",
+            fishId,
+            "Der Fang konnte nicht eingelagert werden."
+          );
+          return;
+        }
+
+        showResult(
+          "Fisch gefangen!",
+          "Du hast " + fishId + " gefangen. Ein weiterer Fang ist sicher im Inventar gelandet!",
+          "Weiter angeln",
+          fishId,
+          "Inventarbestand: " + quantity + " × " + fishId
+        );
+      }
+
+      function startFishing() {
+        if (state !== "idle") return;
+        lastFocusedElement = document.activeElement;
+
+        if (window.StarSiteInventory?.has?.("Item013") !== true) {
+          state = "message";
+          showPanel({
+            title: "Eine Angel fehlt",
+            text: "Der Teich sieht ruhig und geheimnisvoll aus. Ohne Angel kannst du hier allerdings nichts ausrichten. Vielleicht hat Mr. Fish eine passende Angel im Angebot.",
+            buttonText: "Verstanden",
+            buttonAction: closeFishingPanel,
+            focusButton: true
+          });
+          return;
+        }
+
+        if (!hasSeenRules()) {
+          showRules();
+          return;
+        }
+        startWaiting();
+      }
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && state !== "idle") {
+          event.preventDefault();
+          closeFishingPanel();
+          return;
+        }
+        if (event.code !== "Space" && event.key !== " ") return;
+        if (event.repeat) return;
+
+        if (state === "bite") {
+          event.preventDefault();
+          startMinigame();
+        } else if (state === "minigame") {
+          event.preventDefault();
+          attemptCatch();
+        }
+      }, true);
+
+      pondHotspot.addEventListener("click", startFishing);
+      window.addEventListener("pagehide", clearFishingTimers);
+    })();
   </script>
 </body>
 </html>

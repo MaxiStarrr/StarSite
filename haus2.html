@@ -55,7 +55,7 @@
       border-radius:50%;
     }
 
-    /* Glastisch und Tablett sind getrennt anklickbar. */
+    /* Das blaue iPad auf dem kleinen Tisch ist separat anklickbar. */
     #glass-table-hotspot {
       left:81%;
       top:63.5%;
@@ -63,7 +63,7 @@
       height:26%;
       clip-path:polygon(0 0,100% 0,100% 55%,70% 100%,0 42%);
     }
-    #tray-hotspot {
+    #ipad-hotspot {
       left:88.2%;
       top:60.5%;
       width:8.5%;
@@ -325,6 +325,80 @@
         transition-duration:.01ms !important;
       }
     }
+  
+    /* iPad Minesweeper mini-game */
+    .minesweeper-layer[hidden]{display:none!important}
+    .minesweeper-layer{
+      position:fixed;z-index:95;inset:0;display:grid;place-items:center;
+      padding:clamp(10px,2vw,24px);overflow:auto;
+      background:rgba(25,34,30,.68);backdrop-filter:blur(4px);
+    }
+    .minesweeper-dialog{
+      width:min(1000px,96vw);max-height:min(94svh,940px);overflow:auto;
+      padding:clamp(18px,3vw,30px);border:1px solid #e8dfd1;border-radius:22px;
+      background:#fffaf5;color:#514a48;box-shadow:0 24px 80px rgba(0,0,0,.36);
+      display:flex;flex-direction:column;gap:18px;
+      animation:dialogue-arrive .2s ease both;
+    }
+    .minesweeper-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+    .minesweeper-eyebrow{margin:0 0 8px;color:#ad8188;font-size:10px;font-weight:800;letter-spacing:.18em}
+    .minesweeper-title{margin:0;color:#514a48;font:400 clamp(25px,3vw,34px)/1.2 Georgia,"Times New Roman",serif}
+    .minesweeper-subtitle{margin:8px 0 0;color:#91827b;font-size:12px;line-height:1.55}
+    .minesweeper-close{
+      flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;
+      border:1px solid #eadbd4;border-radius:50%;background:#fffefd;color:#8d7773;
+      font:24px/1 ui-rounded,"Avenir Next",Avenir,sans-serif;cursor:pointer;
+    }
+    .minesweeper-content{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(220px,.75fr);gap:clamp(16px,2.6vw,28px);align-items:start}
+    .minesweeper-board-frame{width:min(100%,590px);margin:0 auto;padding:clamp(6px,1vw,10px);border:1px solid #e5dacf;border-radius:15px;background:#e8e4da}
+    .minesweeper-board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;width:100%;aspect-ratio:1}
+    .minesweeper-cell{
+      display:grid;place-items:center;min-width:0;min-height:0;padding:0;
+      border:1px solid #9aa9a2;border-radius:4px;background:#c9d8d0;color:#35443d;
+      font:800 clamp(10px,1.5vw,17px)/1 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+    }
+    .minesweeper-cell:hover:not(:disabled){background:#b7cec1;border-color:#78998a}
+    .minesweeper-cell:focus-visible{outline:3px solid #6b9fc2;outline-offset:1px;z-index:1}
+    .minesweeper-cell:disabled{cursor:default;opacity:1}
+    .minesweeper-cell.is-open{border-color:#d6d0c4;background:#f8f5ed}
+    .minesweeper-cell.is-flagged{background:#f9e9c9;border-color:#d6b77c}
+    .minesweeper-cell.is-mine{background:#f2c5c1;border-color:#d27c73}
+    .minesweeper-cell.number-1{color:#2e6ca0}
+    .minesweeper-cell.number-2{color:#398052}
+    .minesweeper-cell.number-3{color:#c14b45}
+    .minesweeper-cell.number-4{color:#5d4d9a}
+    .minesweeper-cell.number-5{color:#9e4939}
+    .minesweeper-cell.number-6{color:#348a8e}
+    .minesweeper-side{
+      display:flex;flex-direction:column;gap:13px;min-width:0;padding:17px;
+      border:1px solid #eee3dc;border-radius:15px;background:#fffefd;
+    }
+    .minesweeper-side-title{margin:0;color:#ad8188;font-size:10px;font-weight:800;letter-spacing:.18em}
+    .minesweeper-status{min-height:54px;margin:0;padding:11px 12px;border-radius:11px;background:#f8f3ed;color:#756963;font-size:12px;line-height:1.6}
+    .minesweeper-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .minesweeper-stat{padding:10px 11px;border:1px solid #eee5de;border-radius:10px;background:#fffaf7;color:#81736d;font-size:11px}
+    .minesweeper-stat strong{display:block;margin-top:4px;color:#514a48;font-size:19px;font-variant-numeric:tabular-nums}
+    .minesweeper-flag-mode{
+      min-height:42px;padding:0 13px;border:1px solid #e3c9aa;border-radius:12px;
+      background:#fff0d9;color:#765a3e;font:700 12px/1 ui-rounded,"Avenir Next",Avenir,sans-serif;cursor:pointer;
+    }
+    .minesweeper-flag-mode[aria-pressed="true"]{border-color:#d5a5ac;background:#fff0f1;color:#785158}
+    .minesweeper-help{margin:0;color:#91827b;font-size:11px;line-height:1.65}
+    .minesweeper-complete{padding:14px;border:1px solid #c9dbc9;border-radius:12px;background:#f1f7ed;color:#4f7650;font-size:13px;line-height:1.6}
+    .minesweeper-complete[hidden]{display:none!important}
+    @media(max-width:760px){
+      .minesweeper-content{grid-template-columns:1fr}
+      .minesweeper-board-frame{width:min(100%,540px)}
+      .minesweeper-side{padding:13px}
+    }
+    @media(max-width:560px){
+      .minesweeper-dialog{width:100%;max-height:calc(100svh - 16px);padding:16px 12px;border-radius:16px;gap:13px}
+      .minesweeper-board{gap:2px}
+      .minesweeper-cell{font-size:clamp(9px,2.8vw,14px);border-radius:3px}
+      .minesweeper-side{gap:9px}
+    }
+
   </style>
 </head>
 <body data-room-id="haus2" data-room-name="Zimmer 2" data-map-visible="true">
@@ -342,7 +416,7 @@
 
       <button class="hotspot" id="note-hotspot" type="button" aria-label="Zettel auf dem runden Tisch untersuchen"></button>
       <button class="hotspot" id="glass-table-hotspot" type="button" aria-label="Glastisch untersuchen"></button>
-      <button class="hotspot" id="tray-hotspot" type="button" aria-label="Tablett auf dem Glastisch untersuchen"></button>
+      <button class="hotspot" id="ipad-hotspot" type="button" aria-label="iPad auf dem kleinen Tisch öffnen"></button>
     </div>
   </main>
 
@@ -437,6 +511,41 @@
       <img class="sudoku-reward-image" src="assets/items/Item002.png?v=3" alt="Blau-grauer Fischgräten-Schlüssel">
       <p class="sudoku-success-copy" id="sudoku-reward-description">Der Fischschlüssel lag tatsächlich die ganze Zeit unter dem Zettel. Er wurde deinem Inventar hinzugefügt.</p>
       <div class="crossword-dialog-actions"><button class="crossword-primary" id="sudoku-reward-close" type="button">Ins Inventar</button></div>
+    </section>
+  </div>
+
+
+  <div class="minesweeper-layer" id="minesweeper-layer" hidden>
+    <section class="minesweeper-dialog" role="dialog" aria-modal="true" aria-labelledby="minesweeper-title">
+      <header class="minesweeper-header">
+        <div>
+          <p class="minesweeper-eyebrow">EXTRA-RÄTSEL · IPAD</p>
+          <h2 class="minesweeper-title" id="minesweeper-title">Minensuche</h2>
+          <p class="minesweeper-subtitle">Finde alle sicheren Felder im 12 × 12-Raster. Ein falscher Klick und das nächste Feld wird gemischt!</p>
+        </div>
+        <button class="minesweeper-close" id="minesweeper-close" type="button" aria-label="Minensuche schließen">×</button>
+      </header>
+      <div class="minesweeper-content">
+        <section aria-label="Minensuchfeld">
+          <div class="minesweeper-board-frame">
+            <div class="minesweeper-board" id="minesweeper-board" role="group" aria-label="Minensucher, zwölf Zeilen und zwölf Spalten"></div>
+          </div>
+        </section>
+        <aside class="minesweeper-side" aria-label="Spielstatus und Hilfe">
+          <p class="minesweeper-side-title">SPIELSTATUS</p>
+          <p class="minesweeper-status" id="minesweeper-status" role="status" aria-live="polite">12 × 12 Felder. Decke alle sicheren Felder auf.</p>
+          <div class="minesweeper-stats">
+            <div class="minesweeper-stat">Minen<strong id="minesweeper-mine-count">18</strong></div>
+            <div class="minesweeper-stat">Markiert<strong id="minesweeper-flag-count">0</strong></div>
+          </div>
+          <button class="minesweeper-flag-mode" id="minesweeper-flag-mode" type="button" aria-pressed="false">Markierungsmodus: AUS</button>
+          <p class="minesweeper-help">Tippe ein Feld an, um es aufzudecken. Mit Rechtsklick oder aktiviertem Markierungsmodus setzt du eine Flagge. Die erste Auswahl ist immer sicher.</p>
+          <div class="minesweeper-complete" id="minesweeper-complete" hidden>
+            <strong>Geschafft!</strong><br>
+            Du hast alle sicheren Felder gefunden und einen ?-Coin erhalten.
+          </div>
+        </aside>
+      </div>
     </section>
   </div>
 
@@ -829,13 +938,300 @@
       if(event.key==="Escape")closeSudokuReward();
     });
 
+
+    // iPad Minesweeper. The conversation flag is written in haus3.html
+    // when the player starts speaking to Mr. Fish.
+    const ipadHotspot = document.querySelector("#ipad-hotspot");
+    const minesweeperLayer = document.querySelector("#minesweeper-layer");
+    const minesweeperBoard = document.querySelector("#minesweeper-board");
+    const minesweeperStatus = document.querySelector("#minesweeper-status");
+    const minesweeperMineCount = document.querySelector("#minesweeper-mine-count");
+    const minesweeperFlagCount = document.querySelector("#minesweeper-flag-count");
+    const minesweeperFlagModeButton = document.querySelector("#minesweeper-flag-mode");
+    const minesweeperComplete = document.querySelector("#minesweeper-complete");
+    const minesweeperCompleteKey = "starsite-haus2-minesweeper-complete";
+    const minesweeperRewardKey = "starsite-haus2-minesweeper-question-coin";
+    const MINESWEEPER_SIZE = 12;
+    const MINESWEEPER_TOTAL = MINESWEEPER_SIZE * MINESWEEPER_SIZE;
+    const MINESWEEPER_MINE_TOTAL = 18;
+    let minesweeperCells = [];
+    let minesweeperButtons = [];
+    let minesweeperActive = false;
+    let minesweeperFirstClick = true;
+    let minesweeperFlagMode = false;
+    let minesweeperRetryTimer = null;
+
+    function hasSpokenToFishForMinesweeper() {
+      try {
+        if (localStorage.getItem("starsite-mr-fish-spoken") === "true") return true;
+        // Backfill older saves that already visited the fish room.
+        const visits = JSON.parse(localStorage.getItem("starsite-visited-rooms") || "[]");
+        const visitedFishRoom = Array.isArray(visits)
+          && visits.some(room => room && room.id === "haus3");
+        if (visitedFishRoom) {
+          localStorage.setItem("starsite-mr-fish-spoken", "true");
+          return true;
+        }
+      } catch (error) {
+        console.warn("StarSite: Der Fischmann-Fortschritt konnte nicht gelesen werden.", error);
+      }
+      return false;
+    }
+
+    function hasWonMinesweeper() {
+      try { return localStorage.getItem(minesweeperCompleteKey) === "true"; }
+      catch (error) { return false; }
+    }
+
+    function awardMinesweeperCoin() {
+      try {
+        if (localStorage.getItem(minesweeperRewardKey) === "true") return true;
+        const added = window.StarSiteInventory?.addCurrency("question", 1) === true;
+        if (added) localStorage.setItem(minesweeperRewardKey, "true");
+        return added;
+      } catch (error) {
+        console.error("StarSite: Der ?-Coin für die Minensuche konnte nicht gutgeschrieben werden.", error);
+        return false;
+      }
+    }
+
+    function updateMinesweeperFlagMode() {
+      minesweeperFlagModeButton.setAttribute("aria-pressed", String(minesweeperFlagMode));
+      minesweeperFlagModeButton.textContent = "Markierungsmodus: " + (minesweeperFlagMode ? "AN" : "AUS");
+    }
+
+    function minesweeperNeighbours(index) {
+      const row = Math.floor(index / MINESWEEPER_SIZE);
+      const col = index % MINESWEEPER_SIZE;
+      const result = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = row + dr;
+          const nc = col + dc;
+          if (nr >= 0 && nr < MINESWEEPER_SIZE && nc >= 0 && nc < MINESWEEPER_SIZE) {
+            result.push(nr * MINESWEEPER_SIZE + nc);
+          }
+        }
+      }
+      return result;
+    }
+
+    function placeMinesweeperMines(safeFirstIndex = -1) {
+      const blocked = new Set();
+      if (safeFirstIndex >= 0) {
+        blocked.add(safeFirstIndex);
+        minesweeperNeighbours(safeFirstIndex).forEach(index => blocked.add(index));
+      }
+      const candidates = Array.from({ length: MINESWEEPER_TOTAL }, (_, index) => index)
+        .filter(index => !blocked.has(index));
+      const minePositions = new Set();
+      while (minePositions.size < MINESWEEPER_MINE_TOTAL) {
+        const candidate = candidates[Math.floor(Math.random() * candidates.length)];
+        minePositions.add(candidate);
+      }
+
+      minesweeperCells.forEach((cell, index) => {
+        cell.mine = minePositions.has(index);
+        cell.adjacent = cell.mine ? 0 : minesweeperNeighbours(index)
+          .filter(neighbour => minePositions.has(neighbour)).length;
+      });
+    }
+
+    function updateMinesweeperBoard() {
+      let flags = 0;
+      minesweeperCells.forEach((cell, index) => {
+        const button = minesweeperButtons[index];
+        if (!button) return;
+        button.className = "minesweeper-cell";
+        button.textContent = "";
+        button.disabled = cell.revealed || !minesweeperActive;
+        if (cell.flagged) {
+          flags++;
+          button.classList.add("is-flagged");
+          button.textContent = "⚑";
+        } else if (cell.revealed) {
+          button.classList.add("is-open");
+          if (cell.mine) {
+            button.classList.add("is-mine");
+            button.textContent = "✹";
+          } else if (cell.adjacent > 0) {
+            button.classList.add("number-" + cell.adjacent);
+            button.textContent = String(cell.adjacent);
+          }
+        }
+        let label = "Zeile " + (Math.floor(index / MINESWEEPER_SIZE) + 1)
+          + ", Spalte " + (index % MINESWEEPER_SIZE + 1);
+        if (cell.flagged) label += ", als Mine markiert";
+        else if (cell.revealed && cell.mine) label += ", Mine";
+        else if (cell.revealed) label += ", " + (cell.adjacent ? cell.adjacent + " Nachbarminen" : "keine Nachbarminen");
+        else label += ", verdeckt";
+        button.setAttribute("aria-label", label);
+      });
+      minesweeperFlagCount.textContent = String(flags);
+      minesweeperMineCount.textContent = String(MINESWEEPER_MINE_TOTAL);
+    }
+
+    function buildMinesweeperBoard() {
+      minesweeperCells = Array.from({ length: MINESWEEPER_TOTAL }, () => ({
+        mine: false, adjacent: 0, revealed: false, flagged: false
+      }));
+      placeMinesweeperMines();
+      minesweeperFirstClick = true;
+      minesweeperActive = true;
+      minesweeperFlagMode = false;
+      minesweeperComplete.hidden = true;
+      minesweeperBoard.hidden = false;
+      minesweeperBoard.replaceChildren();
+      minesweeperButtons = [];
+
+      minesweeperCells.forEach((cell, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "minesweeper-cell";
+        button.setAttribute("role", "gridcell");
+        button.addEventListener("click", () => handleMinesweeperCell(index));
+        button.addEventListener("contextmenu", event => {
+          event.preventDefault();
+          toggleMinesweeperFlag(index);
+        });
+        minesweeperButtons.push(button);
+        minesweeperBoard.append(button);
+      });
+
+      minesweeperStatus.textContent = "Neues Feld gelegt. Decke die sicheren Felder auf und meide die 18 Minen.";
+      updateMinesweeperFlagMode();
+      updateMinesweeperBoard();
+    }
+
+    function openMinesweeper() {
+      if (!hasSpokenToFishForMinesweeper()) {
+        showDialogue("IPAD", "Das iPad ist noch gesperrt. Sprich zuerst mit Mr. Fish, vielleicht lässt er dich danach spielen.");
+        return;
+      }
+
+      minesweeperLayer.hidden = false;
+      scene.inert = true;
+      if (hasWonMinesweeper()) {
+        minesweeperActive = false;
+        minesweeperBoard.hidden = true;
+        minesweeperComplete.hidden = false;
+        const coinReady = awardMinesweeperCoin();
+        minesweeperStatus.textContent = coinReady
+          ? "Bereits geschafft! Dein ?-Coin wurde gutgeschrieben."
+          : "Bereits geschafft! Der ?-Coin konnte gerade nicht gutgeschrieben werden. Schließe das iPad und öffne es erneut.";
+        minesweeperFlagModeButton.disabled = true;
+        return;
+      }
+
+      minesweeperFlagModeButton.disabled = false;
+      minesweeperBoard.hidden = false;
+      if (!minesweeperCells.length || !minesweeperButtons.length) buildMinesweeperBoard();
+      updateMinesweeperBoard();
+    }
+
+    function closeMinesweeper() {
+      minesweeperLayer.hidden = true;
+      scene.inert = false;
+      ipadHotspot.focus();
+    }
+
+    function toggleMinesweeperFlag(index) {
+      if (!minesweeperActive) return;
+      const cell = minesweeperCells[index];
+      if (!cell || cell.revealed) return;
+      if (!cell.flagged && minesweeperCells.filter(item => item.flagged).length >= MINESWEEPER_MINE_TOTAL) {
+        minesweeperStatus.textContent = "Du hast bereits alle 18 Flaggen gesetzt. Entferne zuerst eine Flagge.";
+        return;
+      }
+      cell.flagged = !cell.flagged;
+      minesweeperStatus.textContent = cell.flagged ? "Flagge gesetzt." : "Flagge entfernt.";
+      updateMinesweeperBoard();
+    }
+
+    function revealMinesweeperCell(index) {
+      const cell = minesweeperCells[index];
+      if (!cell || cell.revealed || cell.flagged || !minesweeperActive) return;
+
+      if (minesweeperFirstClick) {
+        placeMinesweeperMines(index);
+        minesweeperFirstClick = false;
+      }
+
+      if (cell.mine) {
+        cell.revealed = true;
+        minesweeperActive = false;
+        updateMinesweeperBoard();
+        minesweeperStatus.textContent = "BOOM! Du hast eine Mine erwischt. Ein komplett neues Zufallsfeld wird gelegt …";
+        minesweeperRetryTimer = window.setTimeout(() => {
+          if (!hasWonMinesweeper()) buildMinesweeperBoard();
+        }, 950);
+        return;
+      }
+
+      const queue = [index];
+      const visited = new Set();
+      while (queue.length) {
+        const currentIndex = queue.shift();
+        if (visited.has(currentIndex)) continue;
+        visited.add(currentIndex);
+        const current = minesweeperCells[currentIndex];
+        if (!current || current.mine || current.flagged || current.revealed) continue;
+        current.revealed = true;
+        if (current.adjacent === 0) {
+          minesweeperNeighbours(currentIndex).forEach(neighbour => {
+            if (!visited.has(neighbour)) queue.push(neighbour);
+          });
+        }
+      }
+      updateMinesweeperBoard();
+
+      const safeRemaining = minesweeperCells.filter(item => !item.mine && !item.revealed).length;
+      if (safeRemaining === 0) finishMinesweeper();
+      else {
+        minesweeperStatus.textContent = "Gut gemacht! Noch " + safeRemaining + " sichere Felder sind verdeckt.";
+      }
+    }
+
+    function handleMinesweeperCell(index) {
+      if (!minesweeperActive) return;
+      if (minesweeperFlagMode) toggleMinesweeperFlag(index);
+      else revealMinesweeperCell(index);
+    }
+
+    function finishMinesweeper() {
+      minesweeperActive = false;
+      try { localStorage.setItem(minesweeperCompleteKey, "true"); }
+      catch (error) { console.warn("StarSite: Minensuche-Erfolg konnte nicht gespeichert werden.", error); }
+      const coinAdded = awardMinesweeperCoin();
+      minesweeperComplete.hidden = false;
+      minesweeperStatus.textContent = coinAdded
+        ? "Geschafft! Alle sicheren Felder sind offen. Du erhältst 1 ?-Coin!"
+        : "Geschafft! Dein ?-Coin konnte noch nicht gutgeschrieben werden. Öffne das iPad nach dem Schließen erneut.";
+      updateMinesweeperBoard();
+    }
+
+    minesweeperFlagModeButton.addEventListener("click", () => {
+      if (!minesweeperActive) return;
+      minesweeperFlagMode = !minesweeperFlagMode;
+      updateMinesweeperFlagMode();
+      minesweeperStatus.textContent = minesweeperFlagMode
+        ? "Markierungsmodus an: Tippe auf Felder, um Flaggen zu setzen oder zu entfernen."
+        : "Markierungsmodus aus: Tippe auf ein Feld, um es aufzudecken.";
+    });
+    document.querySelector("#minesweeper-close").addEventListener("click", closeMinesweeper);
+    minesweeperLayer.addEventListener("click", event => {
+      if (event.target === minesweeperLayer) closeMinesweeper();
+    });
+    minesweeperLayer.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMinesweeper();
+    });
+
     document.querySelector("#glass-table-hotspot").addEventListener("click", () => {
       showDialogue("GLASTISCH", "Der Glastisch sieht auf den ersten Blick ganz gewöhnlich aus. Das untersuchen wir später genauer.");
     });
 
-    document.querySelector("#tray-hotspot").addEventListener("click", () => {
-      showDialogue("TABLETT", "Auf dem Glastisch steht ein Tablett. Was sich darauf befindet, entdecken wir später.");
-    });
+    document.querySelector("#ipad-hotspot").addEventListener("click", openMinesweeper);
 
     dialogueClose.addEventListener("click", closeDialogue);
     dialogueLayer.addEventListener("click", event => {

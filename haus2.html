@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#83ad98">
   <title>StarSite · Zimmer 2</title>
   <link rel="stylesheet" href="map.css?v=12">
-  <link rel="stylesheet" href="room.css?v=8">
+  <link rel="stylesheet" href="room.css?v=9">
   <style>
     :root { --room-background: #83ad98; }
     body { color:#302d2a; background:#83ad98; }
@@ -319,86 +319,6 @@
       .letter-heading { margin-right:37px; }
     }
 
-    .back-link {
-      position:fixed;
-      z-index:25;
-      top:16px;
-      left:16px;
-      padding:9px 13px;
-      border:1px solid rgba(255,255,255,.55);
-      border-radius:12px;
-      background:rgba(255,255,255,.82);
-      color:#40564c;
-      font-size:12px;
-      text-decoration:none;
-      box-shadow:0 4px 14px rgba(0,0,0,.08);
-    }
-    .back-link:hover { background:#fff; }
-
-    .dialogue-layer[hidden] { display:none !important; }
-    .dialogue-layer {
-      position:fixed;
-      z-index:40;
-      top:72px;
-      left:50%;
-      width:min(690px,calc(100vw - 32px));
-      height:auto;
-      transform:translateX(-50%);
-      display:grid;
-      justify-items:center;
-      padding:0;
-      background:transparent;
-      pointer-events:none;
-    }
-    .dialogue {
-      width:100%;
-      padding:20px 23px 17px;
-      border:1px solid #e8d8d1;
-      border-radius:20px;
-      background:rgba(255,254,253,.98);
-      color:#554b48;
-      box-shadow:0 16px 50px rgba(35,25,20,.2);
-      pointer-events:auto;
-      animation:dialogue-arrive .2s ease both;
-    }
-    .speaker {
-      margin:0 0 7px;
-      color:#b17c85;
-      font-size:10px;
-      font-weight:700;
-      letter-spacing:.16em;
-      text-transform:uppercase;
-    }
-    .dialogue-text {
-      margin:0;
-      color:#554b48;
-      font:17px/1.65 Georgia,"Times New Roman",serif;
-    }
-    .dialogue-actions { display:flex; justify-content:flex-end; margin-top:13px; }
-    .dialogue-close {
-      min-width:105px;
-      min-height:40px;
-      padding:0 18px;
-      border:0;
-      border-radius:12px;
-      background:#f2c9cf;
-      color:#684f52;
-      font:inherit;
-      font-size:12px;
-      font-weight:700;
-      cursor:pointer;
-    }
-    .dialogue-close:hover { background:#edbbc4; }
-    @keyframes dialogue-arrive {
-      from { opacity:0; transform:translateY(8px); }
-      to { opacity:1; transform:translateY(0); }
-    }
-    @media (max-width:600px) {
-      .back-link { top:9px; left:9px; padding:8px 10px; }
-      .dialogue-layer { top:76px; width:calc(100vw - 20px); }
-      .dialogue { padding:16px 17px 13px; border-radius:16px; }
-      .dialogue-text { font-size:15px; }
-    }
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after {
         animation-duration:.01ms !important;

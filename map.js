@@ -55,12 +55,12 @@
   // Cropped coordinates in the transparent 360 x 240 atlas, ordered as in the
   // original sprite sheet. Angelbar06 is a displayed dud, never an inventory item.
   const fishingSprites = {
-    Angelbar01: { x: 8, y: 22, width: 105, height: 75 },
+    Angelbar01: { x: 8, y: 22, width: 105, height: 74 },
     Angelbar02: { x: 131, y: 7, width: 97, height: 106 },
-    Angelbar03: { x: 247, y: 31, width: 106, height: 59 },
-    Angelbar04: { x: 8, y: 162, width: 104, height: 35 },
-    Angelbar05: { x: 128, y: 154, width: 105, height: 51 },
-    Angelbar06: { x: 248, y: 130, width: 103, height: 100 }
+    Angelbar03: { x: 248, y: 31, width: 105, height: 58 },
+    Angelbar04: { x: 8, y: 162, width: 104, height: 34 },
+    Angelbar05: { x: 128, y: 155, width: 104, height: 49 },
+    Angelbar06: { x: 248, y: 130, width: 102, height: 100 }
   };
 
   function setFishingSprite(element, fishId, maxWidth, maxHeight) {

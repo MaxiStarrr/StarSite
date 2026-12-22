@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6b8fc7">
+  <title>StarSite · Raum des Fischmanns</title>
+  <link rel="stylesheet" href="map.css?v=12">
+  <link rel="stylesheet" href="room.css?v=8">
+  <style>
+    :root { --room-background:#6b8fc7; }
+    body { color:#302d2a; background:#6b8fc7; }
+    .room-screen,.scene { background:#6b8fc7; }
+    .hotspot {
+      position:absolute;
+      z-index:3;
+      display:block;
+      padding:0;
+      border:0;
+      border-radius:4px;
+      background:transparent;
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .hotspot:hover { background:rgba(255,255,255,.07); }
+    .hotspot:focus-visible {
+      outline:3px solid rgba(255,255,255,.95);
+      outline-offset:3px;
+      background:rgba(255,255,255,.09);
+    }
+    /* The door on the left wall is present, but its key is not known yet. */
+    #haus3-locked-door {
+      left:18.8%;
+      top:39.5%;
+      width:16.5%;
+      height:49%;
+      clip-path:polygon(0 1%,100% 0,100% 100%,0 100%);
+    }
+    /* Clickable placeholder around the fish-man, who is drawn into haus3.webp. */
+    #fishman-hotspot {
+      left:55%;
+      top:19%;
+      width:27%;
+      height:47%;
+      clip-path:polygon(
+        46% 0,58% 0,72% 15%,88% 40%,100% 60%,
+        94% 74%,84% 73%,82% 100%,22% 100%,19% 73%,
+        4% 78%,0 65%,16% 43%,29% 15%
+      );
+    }
+    @media(max-width:600px) {
+      .back-link { top:9px; left:9px; padding:8px 10px; }
+      .dialogue-layer { padding:10px; }
+      .dialogue { padding:16px 17px 13px; border-radius:16px; }
+      .dialogue-text { font-size:15px; }
+    }
+  </style>
+</head>
+<body data-room-id="haus3" data-room-name="Raum des Fischmanns" data-map-visible="true">
+  <main class="room-screen">
+    <div class="scene" id="scene">
+      <img
+        class="room-art"
+        src="assets/haus3.webp?v=1"
+        alt="Ein blaues Zimmer mit einer verschlossenen Tür, einem Fischmann hinter einem Tresen und einer kleinen Flasche."
+        draggable="false"
+      >
+      <button class="hotspot" id="haus3-locked-door" type="button" aria-label="Verschlossene Tür untersuchen"></button>
+      <button class="hotspot" id="fishman-hotspot" type="button" aria-label="Den Fischmann ansehen" title="Fischmann"></button>
+    </div>
+  </main>
+
+  <a class="back-link" href="room.html">← Zurück zu haus1</a>
+
+  <div class="dialogue-layer" id="dialogue-layer" hidden>
+    <section
+      class="dialogue"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialogue-speaker"
+      aria-describedby="dialogue-text"
+    >
+      <p class="speaker" id="dialogue-speaker">Sternchen</p>
+      <p class="dialogue-text" id="dialogue-text"></p>
+      <div class="dialogue-actions">
+        <button class="dialogue-close" id="dialogue-close" type="button">Weiter</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="map.js?v=19"></script>
+  <script>
+    const scene = document.querySelector("#scene");
+    const dialogueLayer = document.querySelector("#dialogue-layer");
+    const dialogueSpeaker = document.querySelector("#dialogue-speaker");
+    const dialogueText = document.querySelector("#dialogue-text");
+    const dialogueClose = document.querySelector("#dialogue-close");
+    let lastFocusedElement = null;
+
+    function showDialogue(message, speaker = "Sternchen") {
+      lastFocusedElement = document.activeElement;
+      dialogueSpeaker.textContent = speaker;
+      dialogueText.textContent = message;
+      dialogueLayer.hidden = false;
+      scene.inert = true;
+      dialogueClose.focus();
+    }
+
+    function closeDialogue() {
+      dialogueLayer.hidden = true;
+      scene.inert = false;
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
+    const lockedDoorMessage = "Ich glaube gegen die Tür zu rennen ohne Schlüssel ist keine so gute Idee...";
+
+    document.querySelector("#haus3-locked-door").addEventListener("click", () => {
+      showDialogue(lockedDoorMessage);
+    });
+
+    document.querySelector("#fishman-hotspot").addEventListener("click", () => {
+      showDialogue("Der Fischmann mustert dich schweigend. Was er wohl zu sagen hat?", "FISCHMANN");
+    });
+
+    dialogueClose.addEventListener("click", closeDialogue);
+    dialogueLayer.addEventListener("click", event => {
+      if (event.target === dialogueLayer) closeDialogue();
+    });
+    dialogueLayer.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeDialogue();
+    });
+  </script>
+</body>
+</html>

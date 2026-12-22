@@ -327,10 +327,8 @@
       if (!doorState.isOpen) {
         localStorage.setItem(leftDoorOpenedKey, "true");
         updateLeftDoorState();
-        showDialogue("Der Schlüssel passt! Das Schloss klickt und die linke Tür schwingt auf. Ein neuer Weg ist nun offen...");
-      } else {
-        showDialogue("Die linke Tür steht bereits offen. Dahinter wartet ein weiterer Bereich darauf, entdeckt zu werden.");
       }
+      window.location.href = "haus3.html";
     });
 
     const rightDoorHotspot = document.querySelector("#door-right");

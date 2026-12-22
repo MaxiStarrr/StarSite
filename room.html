@@ -41,6 +41,9 @@
       height: 51.5%;
       clip-path: polygon(0 16%, 100% 0, 100% 87%, 0 100%);
     }
+    .door-left.is-unlocked { background: rgba(255, 224, 135, .055); }
+    .door-left.is-unlocked:hover { background: rgba(255, 224, 135, .16); }
+    .door-left.is-open { background: rgba(255, 224, 135, .10); }
     .door-right.is-unlocked:hover { background: rgba(255, 224, 135, .12); }
     .door-right {
       left: 91.9%;
@@ -266,7 +269,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=15"></script>
+  <script src="map.js?v=16"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {
@@ -296,9 +299,38 @@
     }
 
     const lockedDoorMessage = "Ich glaube gegen die Tür zu rennen ohne Schlüssel ist keine so gute Idee...";
+    const leftDoorHotspot = document.querySelector("#door-left");
+    const leftDoorOpenedKey = "starsite-haus1-left-door-open";
 
-    document.querySelector("#door-left").addEventListener("click", () => {
-      showDialogue(lockedDoorMessage);
+    function updateLeftDoorState() {
+      const hasKey = window.StarSiteInventory?.has("Item002") === true;
+      const isOpen = localStorage.getItem(leftDoorOpenedKey) === "true";
+      leftDoorHotspot.classList.toggle("is-unlocked", hasKey || isOpen);
+      leftDoorHotspot.classList.toggle("is-open", isOpen);
+      leftDoorHotspot.setAttribute(
+        "aria-label",
+        isOpen ? "Linke Tür (geöffnet)" : hasKey ? "Linke Tür (Schlüssel vorhanden)" : "Linke, verschlossene Tür"
+      );
+      return { hasKey, isOpen };
+    }
+
+    updateLeftDoorState();
+    window.addEventListener("starsite:inventory-updated", updateLeftDoorState);
+
+    leftDoorHotspot.addEventListener("click", () => {
+      const doorState = updateLeftDoorState();
+      if (!doorState.hasKey && !doorState.isOpen) {
+        showDialogue(lockedDoorMessage);
+        return;
+      }
+
+      if (!doorState.isOpen) {
+        localStorage.setItem(leftDoorOpenedKey, "true");
+        updateLeftDoorState();
+        showDialogue("Der Schlüssel passt! Das Schloss klickt und die linke Tür schwingt auf. Ein neuer Weg ist nun offen...");
+      } else {
+        showDialogue("Die linke Tür steht bereits offen. Dahinter wartet ein weiterer Bereich darauf, entdeckt zu werden.");
+      }
     });
 
     const rightDoorHotspot = document.querySelector("#door-right");

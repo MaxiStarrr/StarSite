@@ -230,6 +230,55 @@
   font-size: 8px;
   letter-spacing: .04em;
 }
+
+/* Currency wallet, unlocked when the fishmonger first speaks to the player. */
+#starsite-inventory .inventory-currencies {
+  margin: 0 0 13px;
+  padding: 10px 11px;
+  border: 1px solid #f0e2d9;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff8f1, #fff2f1);
+}
+#starsite-inventory .inventory-currency-heading {
+  margin: 0 0 8px;
+  color: #ad8188;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+#starsite-inventory .inventory-currency-list {
+  display: grid;
+  gap: 7px;
+}
+#starsite-inventory .inventory-currency-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #776761;
+  font-size: 11px;
+}
+#starsite-inventory .inventory-currency-row strong {
+  min-width: 28px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: #fff;
+  color: #9c7178;
+  font-size: 11px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#starsite-inventory .inventory-item-placeholder {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #dfc7c0;
+  border-radius: 12px;
+  background: #fff1ef;
+  color: #ad8188;
+  font: 700 11px/1 ui-rounded, "Avenir Next", Avenir, sans-serif;
+}
 #starsite-inventory [hidden],
 #starsite-map [hidden] {
   display: none !important;

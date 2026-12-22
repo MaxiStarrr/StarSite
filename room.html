@@ -399,10 +399,23 @@
     // has completed the first two puzzles and spoken to Mr. Fish.
     function hasSpokenToMrFish() {
       try {
-        return localStorage.getItem("starsite-mr-fish-spoken") === "true";
+        const flagKey = "starsite-mr-fish-spoken";
+        if (localStorage.getItem(flagKey) === "true") return true;
+
+        // Backward compatibility: older saves may have visited Mr. Fish
+        // before this conversation flag existed. Treat that visit as the
+        // already-completed conversation and migrate the save automatically.
+        const visits = JSON.parse(localStorage.getItem("starsite-visited-rooms") || "[]");
+        const hasVisitedFishRoom = Array.isArray(visits)
+          && visits.some(room => room && room.id === "haus3");
+        if (hasVisitedFishRoom) {
+          localStorage.setItem(flagKey, "true");
+          return true;
+        }
       } catch (error) {
-        return false;
+        console.warn("StarSite: Der Gesprächsstatus von Mr. Fish konnte nicht gelesen werden.", error);
       }
+      return false;
     }
 
     function isThirdPuzzleUnlocked() {

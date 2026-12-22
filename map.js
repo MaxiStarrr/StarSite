@@ -74,7 +74,10 @@
     const sourceY = sprite.y * atlasRatio;
     const sourceWidth = sprite.width * atlasRatio;
     const sourceHeight = sprite.height * atlasRatio;
-    const scale = Math.min(maxWidth / sourceWidth, maxHeight / sourceHeight);
+    // Never upscale the low-resolution source atlas. Enlarging it with CSS
+    // created the blurred, blocky fish visible in the dialogue and inventory.
+    // Keep a 1:1 pixel mapping whenever the available space permits it.
+    const scale = Math.min(1, maxWidth / sourceWidth, maxHeight / sourceHeight);
     const displayWidth = sourceWidth * scale;
     const displayHeight = sourceHeight * scale;
 

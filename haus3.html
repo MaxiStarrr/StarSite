@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#6b8fc7">
   <title>StarSite · Raum des Fischmanns</title>
   <link rel="stylesheet" href="map.css?v=12">
-  <link rel="stylesheet" href="room.css?v=8">
+  <link rel="stylesheet" href="room.css?v=9">
   <style>
     :root { --room-background:#6b8fc7; }
     body { color:#302d2a; background:#6b8fc7; }
@@ -28,34 +28,6 @@
       outline-offset:3px;
       background:rgba(255,255,255,.09);
     }
-    .back-link {
-      position:fixed;
-      z-index:20;
-      top:16px;
-      left:16px;
-      display:inline-flex;
-      align-items:center;
-      gap:7px;
-      padding:10px 14px;
-      border:1px solid rgba(255,255,255,.72);
-      border-radius:12px;
-      background:rgba(255,250,245,.94);
-      color:#554b48;
-      font:600 12px/1.2 ui-rounded,"Avenir Next",Avenir,"Segoe UI",sans-serif;
-      text-decoration:none;
-      box-shadow:0 4px 16px rgba(27,35,54,.16);
-      backdrop-filter:blur(8px);
-      transition:background .16s ease, transform .16s ease, box-shadow .16s ease;
-    }
-    .back-link:hover {
-      background:#fff;
-      transform:translateY(-1px);
-      box-shadow:0 7px 19px rgba(27,35,54,.2);
-    }
-    .back-link:focus-visible {
-      outline:3px solid #fff;
-      outline-offset:3px;
-    }
     /* The door on the left wall is present, but its key is not known yet. */
     #haus3-locked-door {
       left:18.8%;
@@ -75,12 +47,6 @@
         94% 74%,84% 73%,82% 100%,22% 100%,19% 73%,
         4% 78%,0 65%,16% 43%,29% 15%
       );
-    }
-    @media(max-width:600px) {
-      .back-link { top:9px; left:9px; padding:8px 10px; }
-      .dialogue-layer { padding:10px; }
-      .dialogue { padding:16px 17px 13px; border-radius:16px; }
-      .dialogue-text { font-size:15px; }
     }
   </style>
 </head>

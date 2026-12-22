@@ -319,6 +319,7 @@
     list: getInventory,
     getFishingCatches,
     addFishingCatch,
+    setFishingSprite,
     unlockCurrencies,
     getCurrencyBalance,
     getCurrencies: getCurrencyBalances,

@@ -681,8 +681,13 @@
     });
 
     document.querySelector("#code-door").addEventListener("click", () => {
-      if (localStorage.getItem(codeDoorUnlockedKey) === "true") {
-        showDialogue("TÜR ENTRIEGELT", "Das Zahlenschloss ist bereits geöffnet. Die Tür führt weiter, sobald der nächste Raum bereit ist.");
+      // Mr. Fish's ???-Key (Item004) opens the straight-ahead door directly.
+      // Keep the existing code-lock solution as an alternative way through.
+      const hasMrFishKey = window.StarSiteInventory?.has("Item004") === true;
+      const codeWasSolved = localStorage.getItem(codeDoorUnlockedKey) === "true";
+
+      if (hasMrFishKey || codeWasSolved) {
+        window.location.href = "haus2-ending.html";
       } else {
         openLockModal();
       }

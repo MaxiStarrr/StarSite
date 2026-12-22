@@ -10,7 +10,7 @@
   const currencyKey = "starsite-currency-balances";
   const currenciesUnlockedKey = "starsite-currencies-unlocked";
   const fishingCatchesKey = "starsite-fishing-catches";
-  const fishingAtlasPath = "assets/Angelbares-atlas-alpha.png?v=1";
+  const fishingAtlasPath = "assets/Angelbares-atlas-alpha.png?v=2";
 
   // Stable item IDs: future sprites can be added here without changing existing IDs.
   const itemCatalog = {
@@ -66,18 +66,49 @@
   function setFishingSprite(element, fishId, maxWidth, maxHeight) {
     const sprite = fishingSprites[fishId];
     if (!sprite || !element) return false;
+
     const scale = Math.min(maxWidth / sprite.width, maxHeight / sprite.height);
-    element.style.width = (sprite.width * scale).toFixed(2) + "px";
-    element.style.height = (sprite.height * scale).toFixed(2) + "px";
-    element.style.backgroundImage = 'url("' + fishingAtlasPath + '")';
-    element.style.backgroundSize = (360 * scale).toFixed(2) + "px " +
-      (240 * scale).toFixed(2) + "px";
-    element.style.backgroundPosition = (-sprite.x * scale).toFixed(2) + "px " +
-      (-sprite.y * scale).toFixed(2) + "px";
-    element.style.backgroundRepeat = "no-repeat";
+    const displayWidth = sprite.width * scale;
+    const displayHeight = sprite.height * scale;
+
+    // Use a real <img> inside a clipped viewport instead of CSS background
+    // positioning. This is more reliable for transparent PNG sprite sheets.
+    element.replaceChildren();
+    element.style.position = "relative";
+    element.style.display = "block";
+    element.style.width = displayWidth.toFixed(2) + "px";
+    element.style.height = displayHeight.toFixed(2) + "px";
+    element.style.minWidth = "0";
+    element.style.minHeight = "0";
+    element.style.maxWidth = "100%";
+    element.style.overflow = "hidden";
     element.style.flex = "0 0 auto";
     element.setAttribute("role", "img");
     element.setAttribute("aria-label", fishId);
+
+    const image = document.createElement("img");
+    image.src = fishingAtlasPath;
+    image.alt = fishId;
+    image.draggable = false;
+    image.decoding = "async";
+    image.style.position = "absolute";
+    image.style.display = "block";
+    image.style.left = (-sprite.x * scale).toFixed(2) + "px";
+    image.style.top = (-sprite.y * scale).toFixed(2) + "px";
+    image.style.width = (360 * scale).toFixed(2) + "px";
+    image.style.height = (240 * scale).toFixed(2) + "px";
+    image.style.maxWidth = "none";
+    image.style.maxHeight = "none";
+    image.style.objectFit = "fill";
+    image.addEventListener("error", () => {
+      element.textContent = fishId;
+      element.style.display = "grid";
+      element.style.placeItems = "center";
+      element.style.color = "#8b6965";
+      element.style.fontSize = "10px";
+      console.error("StarSite: Angel-Sprite konnte nicht geladen werden:", fishingAtlasPath);
+    }, { once: true });
+    element.append(image);
     return true;
   }
 

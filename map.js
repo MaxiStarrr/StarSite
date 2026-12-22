@@ -21,6 +21,12 @@
       name: "Karte",
       image: "assets/items/Item009.png",
       alt: "Gefaltete Karte"
+    },
+    Item002: {
+      id: "Item002",
+      name: "Schlüssel",
+      image: "assets/items/Item002.svg",
+      alt: "Alter goldener Schlüssel"
     }
   };
 

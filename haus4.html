@@ -412,6 +412,17 @@
         });
       }
 
+      function prepareAudio() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        try {
+          if (!audioContext) audioContext = new AudioContextClass();
+          if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+        } catch (error) {
+          console.warn("StarSite: Audio konnte nicht vorbereitet werden.", error);
+        }
+      }
+
       function playBiteSound() {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
@@ -448,6 +459,7 @@
 
       function startWaiting() {
         clearFishingTimers();
+        prepareAudio();
         state = "waiting";
         showPanel({
           title: "Die Angel ist ausgeworfen",

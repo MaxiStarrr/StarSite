@@ -395,10 +395,40 @@
       }
     }
 
+    // Mr. Triangle becomes available for one more request after the player
+    // has completed the first two puzzles and spoken to Mr. Fish.
+    function hasSpokenToMrFish() {
+      try {
+        return localStorage.getItem("starsite-mr-fish-spoken") === "true";
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function isThirdPuzzleUnlocked() {
+      return hasGrafittiKey() && hasSpokenToMrFish();
+    }
+
     function renderNpcDialogue(stage, reply = "") {
       npcDialogueOptions.replaceChildren();
 
-      // Once the key has been awarded, the triangle stays silent.
+      if (isThirdPuzzleUnlocked()) {
+        npcDialogueHeading.textContent = "DREIECK";
+        if (isPuzzleCompleted(3)) {
+          npcDialogueLine.textContent = "Du hast es wieder geschafft! Danke für deine Hilfe. Der ?-Coin gehört dir!";
+          addNpcOption("Zurück ins Wohnzimmer", closeNpcDialogue);
+        } else {
+          npcDialogueLine.textContent = "Ich komme schon wieder bei einem Kreuzworträtsel nicht weiter. Sieben Fragen, und ich stecke fest. Hilfst du mir noch einmal? Dafür bekommst du einen ?-Coin!";
+          addNpcOption("Zum dritten Rätsel", () => {
+            activateCrossword(3);
+            npcDialogueLayer.hidden = true;
+            openCrosswordRules();
+          });
+        }
+        return;
+      }
+
+      // Before meeting Mr. Fish, the old key-reward progression remains unchanged.
       if (hasGrafittiKey()) {
         npcDialogueLayer.hidden = true;
         return;
@@ -455,13 +485,18 @@
     }
 
     function openNpcDialogue() {
-      // Do not open any dialogue after GrafittiKey has been awarded.
-      if (hasGrafittiKey()) return;
+      // After the GrafittiKey, Mr. Triangle becomes available again once
+      // the player has completed the conversation with Mr. Fish.
+      if (hasGrafittiKey() && !isThirdPuzzleUnlocked()) return;
 
       lastNpcFocusedElement = document.activeElement;
-      // After riddle 1, skip the introductory questions and go straight
-      // to the only remaining interaction: starting riddle 2.
-      renderNpcDialogue(isPuzzleCompleted(1) ? "puzzle2" : "choices");
+      if (isThirdPuzzleUnlocked()) {
+        renderNpcDialogue("puzzle3");
+      } else {
+        // After riddle 1, skip the introductory questions and go straight
+        // to the only remaining interaction: starting riddle 2.
+        renderNpcDialogue(isPuzzleCompleted(1) ? "puzzle2" : "choices");
+      }
       npcDialogueLayer.hidden = false;
       scene.inert = true;
       npcDialogueDismiss.focus();
@@ -500,6 +535,18 @@
       { id: 11, direction: "down", clue: "Stolz und Adler.", answer: "AMERIKA", row: 9, col: 9 }
     ];
 
+    // Puzzle 3 follows the exact crossings in the hand-drawn crossword:
+    // 17 rows × 19 columns, including the long vertical KLETTVERSCHLUSS.
+    const crosswordPuzzleThreeWords = [
+      { id: 1, direction: "down", clue: "Ein Film, worin eine Katze nicht gekocht werden sollte.", answer: "OBSESSION", row: 1, col: 3 },
+      { id: 2, direction: "across", clue: "„Warum tun wir uns das an? ___ mit allen bullets in the gun.“", answer: "RUSSISCHROULETTE", row: 6, col: 0 },
+      { id: 3, direction: "down", clue: "Das erste Wesen im Weltall.", answer: "HUND", row: 6, col: 7 },
+      { id: 4, direction: "across", clue: "Deutsche tragen es mit Socken …", answer: "BIRKENSTOCK", row: 2, col: 3 },
+      { id: 5, direction: "down", clue: "Warum müssen es immer Schleifen an den Schuhen sein?", answer: "KLETTVERSCHLUSS", row: 2, col: 13 },
+      { id: 6, direction: "down", clue: "Sie hatte beim Schere-Stein-Papier-Kartenspiel geschummelt.", answer: "MARY", row: 0, col: 5 },
+      { id: 7, direction: "across", clue: "Bro konnte alles lösen und hatte einen funky Hut.", answer: "SHERLOCKHOLMES", row: 12, col: 5 }
+    ];
+
     let activeCrosswordId = 1;
     let crosswordWords = crosswordPuzzleOneWords;
     let crosswordRows = 10;
@@ -534,14 +581,21 @@
     }
 
     function activateCrossword(puzzleId) {
+      const configurations = {
+        1: { words: crosswordPuzzleOneWords, rows: 10, cols: 18, firstWord: 2, ordinal: "ERSTE" },
+        2: { words: crosswordPuzzleTwoWords, rows: 16, cols: 20, firstWord: 3, ordinal: "ZWEITE" },
+        3: { words: crosswordPuzzleThreeWords, rows: 17, cols: 19, firstWord: 2, ordinal: "DRITTE" }
+      };
+      const config = configurations[puzzleId];
+      if (!config) throw new Error("Unbekanntes Kreuzworträtsel: " + puzzleId);
+
       activeCrosswordId = puzzleId;
-      const isFirst = puzzleId === 1;
-      crosswordWords = isFirst ? crosswordPuzzleOneWords : crosswordPuzzleTwoWords;
-      crosswordRows = isFirst ? 10 : 16;
-      crosswordCols = isFirst ? 18 : 20;
+      crosswordWords = config.words;
+      crosswordRows = config.rows;
+      crosswordCols = config.cols;
       crosswordProgressKey = "starsite-crossword-" + puzzleId + "-progress";
       crosswordCompleteKey = "starsite-crossword-" + puzzleId + "-complete";
-      activeCrosswordWord = isFirst ? 2 : 3;
+      activeCrosswordWord = config.firstWord;
       crosswordBuilt = false;
       crosswordIsFinishing = false;
       savedCrosswordProgress = {};
@@ -550,13 +604,13 @@
       crosswordStarts.clear();
 
       document.querySelector("#crossword-rules-eyebrow").textContent =
-        isFirst ? "RÄTSEL 01 · DIE ERSTE AUFGABE" : "RÄTSEL 02 · DIE NÄCHSTE AUFGABE";
+        "RÄTSEL 0" + puzzleId + " · " + (puzzleId === 1 ? "DIE ERSTE AUFGABE" : "DIE NÄCHSTE AUFGABE");
       document.querySelector("#crossword-rules-title").textContent =
-        isFirst ? "Ein paar Regeln, bevor es losgeht" : "Bereit für die nächste Runde?";
+        puzzleId === 1 ? "Ein paar Regeln, bevor es losgeht" : "Bereit für die nächste Runde?";
       document.querySelector("#crossword-rules-intro").textContent =
         "Hilf dem Dreieck, alle " + crosswordWords.length + " Wörter zu finden!";
       document.querySelector("#crossword-game-eyebrow").textContent =
-        isFirst ? "DAS ERSTE KREUZWORTRÄTSEL" : "DAS ZWEITE KREUZWORTRÄTSEL";
+        "DAS " + config.ordinal + " KREUZWORTRÄTSEL";
       document.querySelector("#crossword-game-subtitle").textContent =
         crosswordWords.length + " Hinweise. Ein Lösungswort pro Hinweis.";
       document.querySelector("#crossword-grid").setAttribute(
@@ -670,6 +724,19 @@
       return remaining === 0;
     }
 
+    function grantThirdPuzzleCoin() {
+      const rewardKey = "starsite-crossword-3-question-coin-awarded";
+      try {
+        if (localStorage.getItem(rewardKey) === "true") return false;
+        const added = window.StarSiteInventory?.addCurrency("question", 1) === true;
+        if (added) localStorage.setItem(rewardKey, "true");
+        return added;
+      } catch (error) {
+        console.error("StarSite: Der ?-Coin für Rätsel 3 konnte nicht gespeichert werden.", error);
+        return false;
+      }
+    }
+
     function finishCrossword() {
       if (crosswordIsFinishing || isCrosswordCompleted()) return;
       crosswordIsFinishing = true;
@@ -696,13 +763,23 @@
         quoteSpeaker.textContent = "Dreieck";
         quote.textContent = "„DAMN GURL bist du gut, kannst du bitte auch das Lösen? dann kriegst die ein Geschenk“";
         continueButton.textContent = "Weiter zum zweiten Rätsel ♡";
-      } else {
+      } else if (activeCrosswordId === 2) {
         // The second crossword awards GrafittiKey.
         rewardImage.hidden = false;
         successEyebrow.textContent = "RÄTSEL 02 · GELÖST";
         successTitle.textContent = "Auch das zweite Rätsel ist geschafft!";
         quoteSpeaker.textContent = "Dreieck";
         quote.textContent = "„Wie versprochen, hier ist dein GrafittiKey! Damit kannst du die rechte Tür öffnen.“";
+        continueButton.textContent = "Zurück zum Wohnzimmer";
+      } else {
+        rewardImage.hidden = true;
+        successEyebrow.textContent = "RÄTSEL 03 · GELÖST";
+        successTitle.textContent = "Wieder einmal gerettet!";
+        quoteSpeaker.textContent = "Dreieck";
+        const coinAdded = grantThirdPuzzleCoin();
+        quote.textContent = coinAdded
+          ? "„Du hast es schon wieder geschafft! Wie versprochen, hier ist dein ?-Coin!“"
+          : "„Du hast es schon wieder geschafft! Dein ?-Coin wurde bereits gutgeschrieben.“";
         continueButton.textContent = "Zurück zum Wohnzimmer";
       }
 
@@ -838,11 +915,15 @@
       document.querySelector("#crossword-start").focus();
     }
 
+    function restoreTriangleDialogueAfterCrossword() {
+      npcDialogueLayer.hidden = false;
+      renderNpcDialogue(activeCrosswordId === 3 ? "puzzle3" : "offer");
+      npcDialogueDismiss.focus();
+    }
+
     function closeCrosswordRules() {
       crosswordRulesLayer.hidden = true;
-      npcDialogueLayer.hidden = false;
-      renderNpcDialogue("offer");
-      npcDialogueDismiss.focus();
+      restoreTriangleDialogueAfterCrossword();
     }
 
     function startCrossword() {
@@ -853,9 +934,7 @@
 
     function closeCrossword() {
       crosswordLayer.hidden = true;
-      npcDialogueLayer.hidden = false;
-      renderNpcDialogue("offer");
-      npcDialogueDismiss.focus();
+      restoreTriangleDialogueAfterCrossword();
     }
 
     function openNextRiddle() {

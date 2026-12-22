@@ -578,6 +578,12 @@
       dialogueLayer.hidden = true;
       fishShopLayer.hidden = false;
       scene.inert = true;
+      // Mark the conversation as complete so Mr. Triangle can offer riddle 3.
+      try {
+        localStorage.setItem("starsite-mr-fish-spoken", "true");
+      } catch (error) {
+        console.warn("StarSite: Das Gespräch mit Mr. Fish konnte nicht gespeichert werden.", error);
+      }
       fishShopStatus.textContent = "Wähle einen Gegenstand aus.";
       renderFishShop();
       fishShopClose.focus();

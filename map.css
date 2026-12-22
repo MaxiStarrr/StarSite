@@ -444,3 +444,16 @@
     height: 24px !important;
   }
 }
+
+/* Fishing sprites are drawn from a transparent atlas and clipped to their
+   individual inventory card without stretching the original artwork. */
+#starsite-inventory .fishing-inventory-sprite {
+  display:block;
+  align-self:center;
+  justify-self:center;
+  max-width:100%;
+  background-color:transparent;
+}
+#starsite-inventory .fishing-inventory-card {
+  min-height:96px;
+}

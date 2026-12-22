@@ -220,71 +220,196 @@
       .fish-shop-item-name { font-size:18px; }
     }
 
-    /* Illustrated fishman window used by both the dialogue and the shop. */
+    /* dialog2.png is a 2360 × 1640 landscape illustration.
+       Keep the original proportions and let it fill most of the available screen. */
     #dialogue-layer {
-      position:fixed; z-index:150; inset:0; top:0; left:0;
-      width:auto; height:auto; transform:none; display:grid;
-      place-items:center; padding:14px; background:rgba(31,39,55,.58);
-      backdrop-filter:blur(3px); pointer-events:auto;
+      position:fixed;
+      z-index:150;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding:2vh 2vw;
+      background:rgba(31,39,55,.58);
+      backdrop-filter:blur(3px);
+      pointer-events:auto;
     }
     #dialogue-layer[hidden] { display:none !important; }
     #dialogue-layer .dialogue {
-      position:relative; width:min(600px,94vw,70svh);
-      aspect-ratio:1400 / 1640; padding:0; border:0; border-radius:0;
+      position:relative;
+      width:min(1240px,96vw,calc(86svh * 2360 / 1640));
+      aspect-ratio:2360 / 1640;
+      padding:0;
+      border:0;
+      border-radius:0;
       background:#557cad url("assets/dialog2.png") center / 100% 100% no-repeat;
-      box-shadow:0 22px 65px rgba(0,0,0,.32); overflow:hidden;
+      box-shadow:0 22px 65px rgba(0,0,0,.32);
+      overflow:hidden;
     }
     #dialogue-layer .dialogue-content {
-      position:absolute; top:17%; left:41%; width:54%; height:68%;
-      display:flex; flex-direction:column; justify-content:center;
-      padding:clamp(10px,2vw,20px); border:1px solid rgba(255,255,255,.55);
-      border-radius:16px; background:rgba(255,250,245,.93);
+      position:absolute;
+      top:12%;
+      left:34%;
+      width:63%;
+      height:76%;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:clamp(18px,2.2vw,30px);
+      border:1px solid rgba(255,255,255,.62);
+      border-radius:20px;
+      background:rgba(255,250,245,.94);
       box-shadow:0 8px 24px rgba(32,43,65,.14);
     }
-    #dialogue-layer .speaker { margin:0 0 10px; color:#647da7; font-size:clamp(9px,1vw,12px); }
-    #dialogue-layer .dialogue-text { color:#4e4b49; font:clamp(13px,1.35vw,17px)/1.55 Georgia,"Times New Roman",serif; }
-    #dialogue-layer .dialogue-actions { margin-top:14px; }
-    #dialogue-layer .dialogue-close { min-width:90px; min-height:37px; border-radius:11px; background:#e9c2c9; color:#674f56; }
+    #dialogue-layer .speaker {
+      margin:0 0 14px;
+      color:#647da7;
+      font-size:clamp(12px,1vw,15px);
+    }
+    #dialogue-layer .dialogue-text {
+      margin:0;
+      color:#4e4b49;
+      font:clamp(16px,1.35vw,22px)/1.6 Georgia,"Times New Roman",serif;
+    }
+    #dialogue-layer .dialogue-actions { margin-top:20px; }
+    #dialogue-layer .dialogue-close {
+      min-width:112px;
+      min-height:44px;
+      border-radius:12px;
+      background:#e9c2c9;
+      color:#674f56;
+      font-size:15px;
+    }
 
-    #fish-shop-overlay { z-index:155; background:rgba(31,39,55,.62); }
+    #fish-shop-overlay {
+      z-index:155;
+      background:rgba(31,39,55,.62);
+    }
     #fish-shop-overlay .fish-shop-dialog {
-      position:relative; width:min(650px,94vw,70svh);
-      aspect-ratio:1400 / 1640; max-height:none; overflow:hidden; padding:0;
-      border:0; border-radius:0;
+      position:relative;
+      width:min(1240px,96vw,calc(86svh * 2360 / 1640));
+      aspect-ratio:2360 / 1640;
+      max-height:none;
+      overflow:hidden;
+      padding:0;
+      border:0;
+      border-radius:0;
       background:#557cad url("assets/dialog2.png") center / 100% 100% no-repeat;
       box-shadow:0 22px 65px rgba(0,0,0,.34);
     }
     #fish-shop-overlay .fish-shop-content {
-      position:absolute; top:8%; left:40%; width:56%; height:84%;
-      display:flex; flex-direction:column; padding:clamp(9px,1.6vw,17px);
-      overflow-y:auto; border:1px solid rgba(255,255,255,.58);
-      border-radius:15px; background:rgba(255,250,245,.95);
+      position:absolute;
+      top:6%;
+      left:34%;
+      width:63%;
+      height:88%;
+      display:flex;
+      flex-direction:column;
+      padding:clamp(12px,1.5vw,24px);
+      overflow-y:auto;
+      border:1px solid rgba(255,255,255,.62);
+      border-radius:18px;
+      background:rgba(255,250,245,.95);
       box-shadow:0 8px 24px rgba(32,43,65,.14);
     }
-    #fish-shop-overlay .fish-shop-header { gap:8px; margin-bottom:5px; }
-    #fish-shop-overlay .fish-shop-eyebrow { font-size:8px; margin-bottom:5px; }
-    #fish-shop-overlay .fish-shop-title { font-size:clamp(19px,2vw,27px); }
-    #fish-shop-overlay .fish-shop-close { flex-basis:30px; width:30px; height:30px; font-size:20px; }
-    #fish-shop-overlay .fish-shop-intro { margin:5px 0 9px; font-size:clamp(11px,1.05vw,13px); line-height:1.45; }
-    #fish-shop-overlay .fish-shop-wallet { gap:5px; margin-bottom:9px; }
-    #fish-shop-overlay .fish-shop-wallet span { gap:5px; padding:6px 7px; font-size:9px; }
-    #fish-shop-overlay .fish-shop-wallet strong { font-size:10px; }
-    #fish-shop-overlay .fish-shop-products { grid-template-columns:1fr; gap:7px; }
-    #fish-shop-overlay .fish-shop-product { grid-template-columns:54px minmax(0,1fr); gap:8px; padding:7px; border-radius:11px; }
-    #fish-shop-overlay .fish-shop-item-art { width:54px; height:54px; border-radius:9px; }
-    #fish-shop-overlay .fish-shop-item-name { margin-bottom:3px; font-size:clamp(14px,1.5vw,18px); }
-    #fish-shop-overlay .fish-shop-price { margin-bottom:5px; font-size:10px; }
-    #fish-shop-overlay .fish-shop-buy { min-height:30px; padding:0 11px; font-size:10px; }
-    #fish-shop-overlay .fish-shop-status { min-height:1.3em; margin:9px 0 0; font-size:10px; }
+    #fish-shop-overlay .fish-shop-header { gap:12px; margin-bottom:10px; }
+    #fish-shop-overlay .fish-shop-eyebrow { font-size:11px; margin-bottom:6px; }
+    #fish-shop-overlay .fish-shop-title { font-size:clamp(24px,2.2vw,32px); }
+    #fish-shop-overlay .fish-shop-close {
+      flex-basis:40px;
+      width:40px;
+      height:40px;
+      font-size:25px;
+    }
+    #fish-shop-overlay .fish-shop-intro {
+      margin:5px 0 14px;
+      font-size:clamp(13px,1.1vw,16px);
+      line-height:1.5;
+    }
+    #fish-shop-overlay .fish-shop-wallet { gap:9px; margin-bottom:14px; }
+    #fish-shop-overlay .fish-shop-wallet span {
+      gap:7px;
+      padding:9px 12px;
+      font-size:12px;
+    }
+    #fish-shop-overlay .fish-shop-wallet strong { font-size:13px; }
+    #fish-shop-overlay .fish-shop-products {
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+    #fish-shop-overlay .fish-shop-product {
+      grid-template-columns:76px minmax(0,1fr);
+      gap:12px;
+      padding:10px;
+      border-radius:13px;
+    }
+    #fish-shop-overlay .fish-shop-item-art {
+      width:76px;
+      height:76px;
+      border-radius:10px;
+    }
+    #fish-shop-overlay .fish-shop-item-name {
+      margin-bottom:4px;
+      font-size:clamp(16px,1.5vw,20px);
+    }
+    #fish-shop-overlay .fish-shop-price {
+      margin-bottom:7px;
+      font-size:13px;
+    }
+    #fish-shop-overlay .fish-shop-buy {
+      min-height:36px;
+      padding:0 14px;
+      font-size:12px;
+    }
+    #fish-shop-overlay .fish-shop-status {
+      min-height:1.4em;
+      margin:10px 0 0;
+      font-size:12px;
+    }
     @media(max-width:600px) {
-      #dialogue-layer .dialogue-content { left:39%; width:58%; top:16%; height:72%; padding:8px; border-radius:11px; }
-      #dialogue-layer .dialogue-text { font-size:12px; }
-      #dialogue-layer .speaker { font-size:8px; }
-      #fish-shop-overlay .fish-shop-content { left:38%; width:60%; top:7%; height:86%; padding:7px; border-radius:11px; }
-      #fish-shop-overlay .fish-shop-title { font-size:17px; }
-      #fish-shop-overlay .fish-shop-intro { font-size:10px; }
-      #fish-shop-overlay .fish-shop-product { grid-template-columns:43px minmax(0,1fr); gap:5px; padding:5px; }
-      #fish-shop-overlay .fish-shop-item-art { width:43px; height:43px; }
+      #dialogue-layer { padding:8px; }
+      #dialogue-layer .dialogue-content {
+        left:30%;
+        width:67%;
+        top:9%;
+        height:82%;
+        padding:9px;
+        border-radius:11px;
+      }
+      #dialogue-layer .dialogue-text { font-size:12px; line-height:1.45; }
+      #dialogue-layer .speaker { margin-bottom:7px; font-size:9px; }
+      #dialogue-layer .dialogue-actions { margin-top:10px; }
+      #dialogue-layer .dialogue-close {
+        min-width:78px;
+        min-height:32px;
+        font-size:11px;
+      }
+      #fish-shop-overlay .fish-shop-content {
+        left:29%;
+        width:68%;
+        top:5%;
+        height:90%;
+        padding:7px;
+        border-radius:10px;
+      }
+      #fish-shop-overlay .fish-shop-title { font-size:16px; }
+      #fish-shop-overlay .fish-shop-eyebrow { font-size:7px; }
+      #fish-shop-overlay .fish-shop-intro { margin:3px 0 7px; font-size:9px; }
+      #fish-shop-overlay .fish-shop-wallet { gap:4px; margin-bottom:6px; }
+      #fish-shop-overlay .fish-shop-wallet span { padding:4px 5px; font-size:8px; }
+      #fish-shop-overlay .fish-shop-wallet strong { font-size:9px; }
+      #fish-shop-overlay .fish-shop-product {
+        grid-template-columns:43px minmax(0,1fr);
+        gap:5px;
+        padding:5px;
+      }
+      #fish-shop-overlay .fish-shop-item-art {
+        width:43px;
+        height:43px;
+      }
+      #fish-shop-overlay .fish-shop-item-name { font-size:12px; }
+      #fish-shop-overlay .fish-shop-price { margin-bottom:3px; font-size:8px; }
+      #fish-shop-overlay .fish-shop-buy { min-height:25px; padding:0 7px; font-size:8px; }
+      #fish-shop-overlay .fish-shop-status { margin-top:5px; font-size:8px; }
     }
   </style>
 </head>

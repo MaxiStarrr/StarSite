@@ -138,8 +138,9 @@
       position:absolute;
       top:0;
       bottom:0;
-      left:43%;
-      width:14%;
+      left:50%;
+      width:12%;
+      transform:translateX(-50%);
       background:#4dba75;
       box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 0 13px rgba(77,186,117,.46);
     }
@@ -157,7 +158,7 @@
       transform:translateX(-50%);
     }
     .fishing-marker.is-moving {
-      animation:fishing-sweep 2.4s linear forwards;
+      animation:fishing-sweep 1.9s linear forwards;
     }
     .fishing-bar-hint {
       margin:10px 0 0;
@@ -323,6 +324,7 @@
       const countdownFill = document.querySelector("#fishing-countdown-fill");
       const timing = document.querySelector("#fishing-timing");
       const marker = document.querySelector("#fishing-marker");
+      const targetZone = document.querySelector(".fishing-target");
       const result = document.querySelector("#fishing-result");
       const resultSprite = document.querySelector("#fishing-result-sprite");
       const resultNote = document.querySelector("#fishing-result-note");
@@ -332,18 +334,18 @@
       const waitMinimum = 5000;
       const waitVariation = 5000;
       const biteWindowDuration = 2000;
-      let sweepDuration = 2400;
-      const fishingSweepDurations = {
-        Angelbar01: 3000, // 30%: common, slowest
-        Angelbar02: 2200, // 10%: rare
-        Angelbar03: 2700, // 20%
-        Angelbar04: 1900, // 5%: rarest, fastest
-        Angelbar05: 2450, // 15%
-        Angelbar06: 2700  // 20%: dud
+      let sweepDuration = 2550;
+      const fishingDifficulties = {
+        Angelbar01: { duration: 2550, targetWidth: 12 },  // 30%: common
+        Angelbar02: { duration: 1600, targetWidth: 7.5 }, // 10%: rare
+        Angelbar03: { duration: 2100, targetWidth: 10 }, // 20%
+        Angelbar04: { duration: 1400, targetWidth: 7 },  // 5%: rarest
+        Angelbar05: { duration: 1800, targetWidth: 8.5 },// 15%
+        Angelbar06: { duration: 2100, targetWidth: 10 }  // 20%: dud
       };
       let selectedCatchId = null;
-      const targetStart = 0.43;
-      const targetEnd = 0.57;
+      let targetStart = 0.44;
+      let targetEnd = 0.56;
 
       let state = "idle";
       let lastFocusedElement = null;
@@ -428,7 +430,7 @@
         state = "rules";
         showPanel({
           title: "So funktioniert das Angeln",
-          text: "Wirf die Angel aus und warte 5 bis 10 Sekunden. Sobald etwas anbeißt, ertönt ein Signal. Dann hast du nur 2 Sekunden, um mit der Leertaste zu reagieren. Danach startet das Fang-Minispiel: Drücke die Leertaste genau dann, wenn der rote Strich durch den grünen Bereich läuft. Je seltener der Fang, desto schneller bewegt sich der Strich!",
+          text: "Wirf die Angel aus und warte 5 bis 10 Sekunden. Sobald etwas anbeißt, ertönt ein Signal. Dann hast du nur 2 Sekunden, um mit der Leertaste zu reagieren. Danach startet das Fang-Minispiel: Drücke die Leertaste genau dann, wenn der rote Strich durch den grünen Bereich läuft. Je seltener der Fang, desto schneller bewegt sich der Strich und desto kleiner wird der grüne Bereich!",
           buttonText: "Verstanden, losangeln",
           buttonAction: () => {
             try { localStorage.setItem(rulesKey, "true"); } catch (error) {}
@@ -525,7 +527,12 @@
         // Determine the catch before the timing challenge so its rarity can
         // set the marker speed. A miss still means the selected catch escapes.
         selectedCatchId = chooseCatch();
-        sweepDuration = fishingSweepDurations[selectedCatchId] || 2400;
+        const difficulty = fishingDifficulties[selectedCatchId] || fishingDifficulties.Angelbar01;
+        sweepDuration = difficulty.duration;
+        const targetWidth = difficulty.targetWidth / 100;
+        targetStart = (1 - targetWidth) / 2;
+        targetEnd = 1 - targetStart;
+        targetZone.style.width = difficulty.targetWidth + "%";
         showPanel({
           title: "Hol ihn dir!",
           text: "Einmal tief durchatmen und im richtigen Moment zuschlagen.",

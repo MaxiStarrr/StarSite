@@ -10,7 +10,7 @@
   const currencyKey = "starsite-currency-balances";
   const currenciesUnlockedKey = "starsite-currencies-unlocked";
   const fishingCatchesKey = "starsite-fishing-catches";
-  const fishingAtlasPath = "assets/Angelbares-atlas-alpha.png?v=3";
+  const fishingAtlasPath = "assets/Angelbares.PNG?v=1";
 
   // Stable item IDs: future sprites can be added here without changing existing IDs.
   const itemCatalog = {
@@ -52,37 +52,36 @@
     }
   };
 
-  // Cropped coordinates in the transparent 360 x 240 atlas, ordered as in the
-  // original sprite sheet. Angelbar06 is a displayed dud, never an inventory item.
+  // Cropped coordinates in the uploaded 2048 x 1423 original artwork.
+  // The repository copy is 2360 x 1640, so scale each axis to its exact dimensions.
+  // IDs keep their original order: fish, jellyfish, red fish, lure, shrimp, log.
+  const fishingAtlasWidth = 2360;
+  const fishingAtlasHeight = 1640;
+  const fishingAtlasScaleX = fishingAtlasWidth / 2048;
+  const fishingAtlasScaleY = fishingAtlasHeight / 1423;
   const fishingSprites = {
-    Angelbar01: { x: 8, y: 22, width: 105, height: 74 },
-    Angelbar02: { x: 131, y: 7, width: 97, height: 106 },
-    Angelbar03: { x: 248, y: 31, width: 105, height: 58 },
-    Angelbar04: { x: 8, y: 162, width: 104, height: 34 },
-    Angelbar05: { x: 128, y: 155, width: 104, height: 49 },
-    Angelbar06: { x: 248, y: 130, width: 102, height: 100 }
+    Angelbar01: { x: 106, y: 275, width: 449, height: 321 },
+    Angelbar02: { x: 568, y: 256, width: 428, height: 466 },
+    Angelbar03: { x: 1055, y: 309, width: 440, height: 256 },
+    Angelbar04: { x: 1513, y: 390, width: 420, height: 150 },
+    Angelbar05: { x: 99, y: 829, width: 417, height: 209 },
+    Angelbar06: { x: 614, y: 771, width: 298, height: 292 }
   };
 
   function setFishingSprite(element, fishId, maxWidth, maxHeight) {
     const sprite = fishingSprites[fishId];
     if (!sprite || !element) return false;
 
-    // The compressed, valid atlas is 240 x 160. Sprite coordinates above are
-    // stored relative to the original 360 x 240 artwork and scaled here.
-    const atlasRatio = 2 / 3;
-    const sourceX = sprite.x * atlasRatio;
-    const sourceY = sprite.y * atlasRatio;
-    const sourceWidth = sprite.width * atlasRatio;
-    const sourceHeight = sprite.height * atlasRatio;
-    // Never upscale the low-resolution source atlas. Enlarging it with CSS
-    // created the blurred, blocky fish visible in the dialogue and inventory.
-    // Keep a 1:1 pixel mapping whenever the available space permits it.
+    const sourceX = sprite.x * fishingAtlasScaleX;
+    const sourceY = sprite.y * fishingAtlasScaleY;
+    const sourceWidth = sprite.width * fishingAtlasScaleX;
+    const sourceHeight = sprite.height * fishingAtlasScaleY;
     const scale = Math.min(1, maxWidth / sourceWidth, maxHeight / sourceHeight);
     const displayWidth = sourceWidth * scale;
     const displayHeight = sourceHeight * scale;
 
-    // Use a real <img> inside a clipped viewport. This avoids background
-    // sprite rendering inconsistencies and keeps the transparent edges intact.
+    // Clip the original high-resolution sheet instead of enlarging the tiny
+    // 240 x 160 derivative. Transparent edges remain intact.
     element.replaceChildren();
     element.style.position = "relative";
     element.style.display = "block";
@@ -105,8 +104,8 @@
     image.style.display = "block";
     image.style.left = (-sourceX * scale).toFixed(2) + "px";
     image.style.top = (-sourceY * scale).toFixed(2) + "px";
-    image.style.width = (240 * scale).toFixed(2) + "px";
-    image.style.height = (160 * scale).toFixed(2) + "px";
+    image.style.width = (fishingAtlasWidth * scale).toFixed(2) + "px";
+    image.style.height = (fishingAtlasHeight * scale).toFixed(2) + "px";
     image.style.maxWidth = "none";
     image.style.maxHeight = "none";
     image.style.objectFit = "fill";

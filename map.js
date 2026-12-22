@@ -30,6 +30,12 @@
       image: "assets/items/Item002.png?v=3",
       alt: "Blau-grauer Fischgräten-Schlüssel"
     },
+    Item004: {
+      id: "Item004",
+      name: "Item4",
+      image: "assets/items/Item004.png?v=1",
+      alt: "Item4"
+    },
     Item005: {
       id: "Item005",
       name: "Item05",
@@ -39,7 +45,7 @@
     Item013: {
       id: "Item013",
       name: "Item13",
-      image: "assets/items/Item013.png",
+      image: "assets/items/Item013.png?v=1",
       alt: "Item13"
     }
   };

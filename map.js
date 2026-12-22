@@ -25,7 +25,7 @@
     Item002: {
       id: "Item002",
       name: "Schlüssel",
-      image: "assets/items/Item002.png?v=1",
+      image: "assets/items/Item002.png?v=2",
       alt: "Alter goldener Schlüssel"
     }
   };

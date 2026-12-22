@@ -268,7 +268,7 @@
   const toggle = document.createElement("button");
   toggle.className = "map-toggle";
   toggle.type = "button";
-  toggle.setAttribute("aria-expanded", "true");
+  toggle.setAttribute("aria-expanded", "false");
 
   const iconWrap = document.createElement("span");
   iconWrap.className = "map-icon-wrap";
@@ -311,6 +311,7 @@
 
   const panel = document.createElement("div");
   panel.className = "map-panel";
+  panel.hidden = true;
 
   const heading = document.createElement("p");
   heading.className = "map-heading";

@@ -28,6 +28,34 @@
       outline-offset:3px;
       background:rgba(255,255,255,.09);
     }
+    .back-link {
+      position:fixed;
+      z-index:20;
+      top:16px;
+      left:16px;
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding:10px 14px;
+      border:1px solid rgba(255,255,255,.72);
+      border-radius:12px;
+      background:rgba(255,250,245,.94);
+      color:#554b48;
+      font:600 12px/1.2 ui-rounded,"Avenir Next",Avenir,"Segoe UI",sans-serif;
+      text-decoration:none;
+      box-shadow:0 4px 16px rgba(27,35,54,.16);
+      backdrop-filter:blur(8px);
+      transition:background .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    .back-link:hover {
+      background:#fff;
+      transform:translateY(-1px);
+      box-shadow:0 7px 19px rgba(27,35,54,.2);
+    }
+    .back-link:focus-visible {
+      outline:3px solid #fff;
+      outline-offset:3px;
+    }
     /* The door on the left wall is present, but its key is not known yet. */
     #haus3-locked-door {
       left:18.8%;
@@ -61,7 +89,7 @@
     <div class="scene" id="scene">
       <img
         class="room-art"
-        src="assets/haus3.webp?v=1"
+        src="assets/haus3.png?v=2"
         alt="Ein blaues Zimmer mit einer verschlossenen Tür, einem Fischmann hinter einem Tresen und einer kleinen Flasche."
         draggable="false"
       >
@@ -70,7 +98,7 @@
     </div>
   </main>
 
-  <a class="back-link" href="room.html">← Zurück zu haus1</a>
+  <a class="back-link" href="room.html" aria-label="Zurück zum Wohnzimmer">← Zurück zum Wohnzimmer</a>
 
   <div class="dialogue-layer" id="dialogue-layer" hidden>
     <section
@@ -97,37 +125,6 @@
     const dialogueClose = document.querySelector("#dialogue-close");
     const roomArtwork = document.querySelector(".room-art");
     let lastFocusedElement = null;
-
-    // Load the uploaded PNG artwork from small text chunks. The original WebP
-    // remains visible until every part is fetched and the PNG is assembled.
-    (async function loadHaus3Png() {
-      const partPaths = [
-        "assets/haus3_png_parts/part-01.txt?v=1",
-        "assets/haus3_png_parts/part-02.txt?v=1",
-        "assets/haus3_png_parts/part-03.txt?v=1",
-        "assets/haus3_png_parts/part-04.txt?v=1"
-      ];
-
-      try {
-        const parts = await Promise.all(partPaths.map(async path => {
-          const response = await fetch(path, { cache: "force-cache" });
-          if (!response.ok) throw new Error("PNG-Teil konnte nicht geladen werden: " + path);
-          return response.text();
-        }));
-        const encoded = parts.join("").trim();
-        if (!encoded.startsWith("iVBOR")) throw new Error("Die PNG-Daten sind unvollständig.");
-
-        const binary = atob(encoded);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-
-        const pngUrl = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
-        roomArtwork.addEventListener("load", () => URL.revokeObjectURL(pngUrl), { once: true });
-        roomArtwork.src = pngUrl;
-      } catch (error) {
-        console.warn("Die PNG-Raumgrafik konnte nicht geladen werden. Die WebP-Fallbackgrafik bleibt aktiv.", error);
-      }
-    })();
 
     function showDialogue(message, speaker = "Sternchen") {
       lastFocusedElement = document.activeElement;

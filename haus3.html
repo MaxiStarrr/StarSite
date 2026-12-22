@@ -204,6 +204,78 @@
       color:#9b918c;
       cursor:default;
     }
+    .fish-shop-sale-section {
+      margin:0 0 17px;
+    }
+    .fish-shop-section-title {
+      margin:0 0 9px;
+      color:#8f6972;
+      font:700 12px/1.3 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .fish-shop-sales {
+      display:grid;
+      gap:7px;
+    }
+    .fish-shop-sale-row {
+      display:grid;
+      grid-template-columns:54px minmax(0,1fr) auto;
+      align-items:center;
+      gap:10px;
+      padding:7px 9px;
+      border:1px solid #eee3dc;
+      border-radius:12px;
+      background:rgba(255,255,255,.72);
+    }
+    .fish-shop-sale-art {
+      width:54px;
+      height:48px;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      border-radius:8px;
+      background:#fffaf7;
+    }
+    .fish-shop-sale-art > div {
+      transform:scale(.9);
+      transform-origin:center;
+    }
+    .fish-shop-sale-info { min-width:0; }
+    .fish-shop-sale-name {
+      display:block;
+      margin:0 0 3px;
+      color:#594e4a;
+      font:700 12px/1.25 Georgia,"Times New Roman",serif;
+    }
+    .fish-shop-sale-meta {
+      margin:0;
+      color:#98767b;
+      font-size:10px;
+      line-height:1.4;
+    }
+    .fish-shop-sale-actions {
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .fish-shop-sell {
+      min-height:27px;
+      padding:0 9px;
+      border:0;
+      border-radius:8px;
+      background:#d8e9dc;
+      color:#466b51;
+      font:700 9px/1 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      white-space:nowrap;
+      cursor:pointer;
+    }
+    .fish-shop-sell:hover:not(:disabled) { background:#c5e1cd; }
+    .fish-shop-sell:disabled {
+      background:#eee8e3;
+      color:#a59a94;
+      cursor:default;
+    }
     .fish-shop-status {
       min-height:1.6em;
       margin:17px 0 0;
@@ -337,6 +409,18 @@
       font-size:12px;
     }
     #fish-shop-overlay .fish-shop-wallet strong { font-size:13px; }
+    #fish-shop-overlay .fish-shop-sale-section { margin-bottom:12px; }
+    #fish-shop-overlay .fish-shop-section-title { margin-bottom:6px; font-size:12px; }
+    #fish-shop-overlay .fish-shop-sales { gap:6px; }
+    #fish-shop-overlay .fish-shop-sale-row {
+      grid-template-columns:54px minmax(0,1fr) auto;
+      gap:8px;
+      padding:6px 8px;
+    }
+    #fish-shop-overlay .fish-shop-sale-art { width:54px; height:44px; }
+    #fish-shop-overlay .fish-shop-sale-name { font-size:12px; }
+    #fish-shop-overlay .fish-shop-sale-meta { font-size:10px; }
+    #fish-shop-overlay .fish-shop-sell { min-height:25px; padding:0 8px; font-size:9px; }
     #fish-shop-overlay .fish-shop-products {
       grid-template-columns:1fr;
       gap:10px;
@@ -467,6 +551,11 @@
         <span>?-Coins <strong id="fish-shop-question-balance">0</strong></span>
         <span>Fisch-Coins <strong id="fish-shop-fish-balance">0</strong></span>
       </div>
+      <section class="fish-shop-sale-section" aria-labelledby="fish-shop-sale-title">
+        <h3 class="fish-shop-section-title" id="fish-shop-sale-title">Deine Fänge · Ich kaufe sie dir ab</h3>
+        <div class="fish-shop-sales" id="fish-shop-sales"></div>
+      </section>
+      <h3 class="fish-shop-section-title">Mein Ladenangebot</h3>
       <div class="fish-shop-products">
         <article class="fish-shop-product">
           <div class="fish-shop-item-art">
@@ -496,7 +585,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=25"></script>
+  <script src="map.js?v=27"></script>
   <script>
     const scene = document.querySelector("#scene");
     const dialogueLayer = document.querySelector("#dialogue-layer");
@@ -508,6 +597,7 @@
     const fishShopStatus = document.querySelector("#fish-shop-status");
     const fishShopQuestionBalance = document.querySelector("#fish-shop-question-balance");
     const fishShopFishBalance = document.querySelector("#fish-shop-fish-balance");
+    const fishShopSales = document.querySelector("#fish-shop-sales");
     let lastFocusedElement = null;
     let dialogueMode = "single";
     let fishmanDialogueStep = 0;
@@ -530,6 +620,14 @@
     const fishShopProducts = {
       Item013: { id: "Item013", name: "Angel", currency: "question", price: 2, currencyName: "?-Coins" },
       Item004: { id: "Item004", name: "???Key", currency: "fish", price: 200, currencyName: "Fisch-Coins" }
+    };
+
+    const fishShopFishPrices = {
+      Angelbar01: 5,
+      Angelbar02: 20,
+      Angelbar03: 10,
+      Angelbar04: 50,
+      Angelbar05: 15
     };
 
     function showDialogue(message, speaker = "Sternchen") {
@@ -623,6 +721,78 @@
         button.disabled = alreadyOwned;
         button.textContent = alreadyOwned ? "Bereits gekauft" : "Kaufen";
       });
+
+      renderFishSales(inventory);
+    }
+
+    function renderFishSales(inventory) {
+      if (!fishShopSales) return;
+      fishShopSales.replaceChildren();
+
+      const catches = inventory.getFishingCatches();
+      Object.entries(fishShopFishPrices).forEach(([fishId, unitPrice]) => {
+        const quantity = catches[fishId] || 0;
+
+        const row = document.createElement("article");
+        row.className = "fish-shop-sale-row";
+
+        const art = document.createElement("div");
+        art.className = "fish-shop-sale-art";
+        const sprite = document.createElement("div");
+        inventory.setFishingSprite(sprite, fishId, 50, 42);
+        art.append(sprite);
+
+        const info = document.createElement("div");
+        info.className = "fish-shop-sale-info";
+        const name = document.createElement("strong");
+        name.className = "fish-shop-sale-name";
+        name.textContent = fishId;
+        const meta = document.createElement("p");
+        meta.className = "fish-shop-sale-meta";
+        meta.textContent = quantity + " im Inventar · " + unitPrice + " Fisch-Coins / Stück";
+        info.append(name, meta);
+
+        const actions = document.createElement("div");
+        actions.className = "fish-shop-sale-actions";
+
+        const sellOne = document.createElement("button");
+        sellOne.type = "button";
+        sellOne.className = "fish-shop-sell";
+        sellOne.textContent = "1 verkaufen";
+        sellOne.disabled = quantity < 1;
+        sellOne.addEventListener("click", () => sellFishToMrFish(fishId, 1));
+
+        const sellAll = document.createElement("button");
+        sellAll.type = "button";
+        sellAll.className = "fish-shop-sell";
+        sellAll.textContent = "Alle verkaufen";
+        sellAll.disabled = quantity < 1;
+        sellAll.addEventListener("click", () => sellFishToMrFish(fishId, quantity));
+
+        actions.append(sellOne, sellAll);
+        row.append(art, info, actions);
+        fishShopSales.append(row);
+      });
+    }
+
+    function sellFishToMrFish(fishId, quantity) {
+      const inventory = window.StarSiteInventory;
+      if (!inventory || typeof inventory.sellFishingCatch !== "function") {
+        fishShopStatus.textContent = "Der Fischankauf ist gerade nicht verfügbar.";
+        return;
+      }
+
+      const sale = inventory.sellFishingCatch(fishId, quantity);
+      if (!sale) {
+        fishShopStatus.textContent = "Der Verkauf hat nicht geklappt. Prüfe deinen Fang im Inventar.";
+        renderFishShop();
+        return;
+      }
+
+      fishShopStatus.textContent = quantity === 1
+        ? fishId + " verkauft! Du erhältst " + sale.coinsEarned + " Fisch-Coins."
+        : quantity + " × " + fishId + " verkauft! Du erhältst " + sale.coinsEarned + " Fisch-Coins.";
+      renderFishShop();
     }
 
     function buyFishShopItem(itemId) {

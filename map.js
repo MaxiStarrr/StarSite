@@ -159,6 +159,73 @@
     return catches[fishId];
   }
 
+  const fishingSalePrices = {
+    Angelbar01: 5,
+    Angelbar02: 20,
+    Angelbar03: 10,
+    Angelbar04: 50,
+    Angelbar05: 15
+  };
+
+  function sellFishingCatch(fishId, quantity = 1) {
+    const unitPrice = fishingSalePrices[fishId];
+    if (!Number.isSafeInteger(unitPrice) || !Number.isSafeInteger(quantity) || quantity <= 0) {
+      return false;
+    }
+
+    const catches = getFishingCatches();
+    const currentQuantity = catches[fishId] || 0;
+    if (currentQuantity < quantity) return false;
+
+    const coinsEarned = unitPrice * quantity;
+    const balances = getCurrencyBalances();
+    if (!Number.isSafeInteger(coinsEarned) || balances.fish > Number.MAX_SAFE_INTEGER - coinsEarned) {
+      return false;
+    }
+
+    const updatedCatches = { ...catches };
+    const remaining = currentQuantity - quantity;
+    if (remaining > 0) updatedCatches[fishId] = remaining;
+    else delete updatedCatches[fishId];
+
+    // Save the inventory change first. If the wallet write fails, restore the catches.
+    try {
+      localStorage.setItem(fishingCatchesKey, JSON.stringify(updatedCatches));
+    } catch (error) {
+      console.warn("StarSite: Der Fisch konnte nicht aus dem Inventar entfernt werden.", error);
+      return false;
+    }
+
+    const updatedBalances = { ...balances, fish: balances.fish + coinsEarned };
+    if (!saveCurrencyBalances(updatedBalances)) {
+      try {
+        localStorage.setItem(fishingCatchesKey, JSON.stringify(catches));
+      } catch (rollbackError) {
+        console.error("StarSite: Der Fischverkauf konnte nicht vollständig zurückgesetzt werden.", rollbackError);
+      }
+      return false;
+    }
+
+    if (!areCurrenciesUnlocked()) {
+      try { localStorage.setItem(currenciesUnlockedKey, "true"); } catch (error) {}
+    }
+
+    renderInventory();
+    window.dispatchEvent(new CustomEvent("starsite:fishing-catch-updated", {
+      detail: { fishId, quantity: remaining, soldQuantity: quantity }
+    }));
+    notifyCurrencyUpdate();
+
+    return {
+      fishId,
+      soldQuantity: quantity,
+      remainingQuantity: remaining,
+      unitPrice,
+      coinsEarned,
+      fishCoinBalance: updatedBalances.fish
+    };
+  }
+
   function getInventory() {
     try {
       const saved = JSON.parse(localStorage.getItem(inventoryKey) || "[]");
@@ -359,6 +426,7 @@
     list: getInventory,
     getFishingCatches,
     addFishingCatch,
+    sellFishingCatch,
     setFishingSprite,
     unlockCurrencies,
     getCurrencyBalance,

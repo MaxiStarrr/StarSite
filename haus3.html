@@ -36,7 +36,7 @@
       height:49%;
       clip-path:polygon(0 1%,100% 0,100% 100%,0 100%);
     }
-    /* Clickable placeholder around the fish-man, who is drawn into haus3.webp. */
+    /* Clickable placeholder around the fish-man, who is drawn into the room artwork. */
     #fishman-hotspot {
       left:55%;
       top:19%;
@@ -95,7 +95,39 @@
     const dialogueSpeaker = document.querySelector("#dialogue-speaker");
     const dialogueText = document.querySelector("#dialogue-text");
     const dialogueClose = document.querySelector("#dialogue-close");
+    const roomArtwork = document.querySelector(".room-art");
     let lastFocusedElement = null;
+
+    // Load the uploaded PNG artwork from small text chunks. The original WebP
+    // remains visible until every part is fetched and the PNG is assembled.
+    (async function loadHaus3Png() {
+      const partPaths = [
+        "assets/haus3_png_parts/part-01.txt?v=1",
+        "assets/haus3_png_parts/part-02.txt?v=1",
+        "assets/haus3_png_parts/part-03.txt?v=1",
+        "assets/haus3_png_parts/part-04.txt?v=1"
+      ];
+
+      try {
+        const parts = await Promise.all(partPaths.map(async path => {
+          const response = await fetch(path, { cache: "force-cache" });
+          if (!response.ok) throw new Error("PNG-Teil konnte nicht geladen werden: " + path);
+          return response.text();
+        }));
+        const encoded = parts.join("").trim();
+        if (!encoded.startsWith("iVBOR")) throw new Error("Die PNG-Daten sind unvollständig.");
+
+        const binary = atob(encoded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+        const pngUrl = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+        roomArtwork.addEventListener("load", () => URL.revokeObjectURL(pngUrl), { once: true });
+        roomArtwork.src = pngUrl;
+      } catch (error) {
+        console.warn("Die PNG-Raumgrafik konnte nicht geladen werden. Die WebP-Fallbackgrafik bleibt aktiv.", error);
+      }
+    })();
 
     function showDialogue(message, speaker = "Sternchen") {
       lastFocusedElement = document.activeElement;

@@ -28,8 +28,8 @@
       outline-offset:3px;
       background:rgba(255,255,255,.09);
     }
-    /* The door on the left wall is present, but its key is not known yet. */
-    #haus3-locked-door {
+    /* The door leading straight to the pond room is always open. */
+    #haus3-forward-door {
       left:18.8%;
       top:39.5%;
       width:16.5%;
@@ -427,7 +427,7 @@
         alt="Ein blaues Zimmer mit einer verschlossenen Tür, einem Fischmann hinter einem Tresen und einer kleinen Flasche."
         draggable="false"
       >
-      <button class="hotspot" id="haus3-locked-door" type="button" aria-label="Verschlossene Tür untersuchen"></button>
+      <button class="hotspot" id="haus3-forward-door" type="button" aria-label="Tür zum Teichraum öffnen"></button>
       <button class="hotspot" id="fishman-hotspot" type="button" aria-label="Den Fischmann ansehen" title="Fischmann"></button>
     </div>
   </main>
@@ -660,10 +660,9 @@
       renderFishShop();
     }
 
-    const lockedDoorMessage = "Ich glaube gegen die Tür zu rennen ohne Schlüssel ist keine so gute Idee...";
-
-    document.querySelector("#haus3-locked-door").addEventListener("click", () => {
-      showDialogue(lockedDoorMessage);
+    // This door is intentionally always accessible and leads to the pond room.
+    document.querySelector("#haus3-forward-door").addEventListener("click", () => {
+      window.location.href = "haus4.html";
     });
 
     document.querySelector("#fishman-hotspot").addEventListener("click", startFishmanConversation);

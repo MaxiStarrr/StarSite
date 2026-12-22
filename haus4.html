@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8aa995">
+  <title>StarSite · Am Teich</title>
+  <link rel="stylesheet" href="map.css?v=13">
+  <link rel="stylesheet" href="room.css?v=9">
+  <style>
+    :root { --room-background:#8aa995; }
+    body { color:#302d2a; background:#8aa995; }
+    .room-screen,.scene { background:#8aa995; }
+    .hotspot {
+      position:absolute;
+      z-index:3;
+      display:block;
+      padding:0;
+      border:0;
+      border-radius:50%;
+      background:transparent;
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .hotspot:hover { background:rgba(255,255,255,.07); }
+    .hotspot:focus-visible {
+      outline:3px solid rgba(255,255,255,.95);
+      outline-offset:3px;
+      background:rgba(255,255,255,.09);
+    }
+
+    /* Broad pond area over the central water illustration. */
+    #pond-hotspot {
+      left:10%;
+      top:15%;
+      width:80%;
+      height:75%;
+      clip-path:ellipse(48% 47% at 50% 50%);
+    }
+
+    @media (max-width:600px) {
+      #pond-hotspot {
+        left:6%;
+        top:12%;
+        width:88%;
+        height:80%;
+      }
+    }
+  </style>
+</head>
+<body data-room-id="haus4" data-room-name="Am Teich" data-map-visible="true">
+  <main class="room-screen">
+    <div class="scene" id="scene">
+      <img
+        class="room-art"
+        src="assets/haus4.png"
+        alt="Der Teichraum von StarSite."
+        draggable="false"
+      >
+      <button
+        class="hotspot"
+        id="pond-hotspot"
+        type="button"
+        aria-label="Teich benutzen"
+        title="Teich"
+      ></button>
+    </div>
+  </main>
+
+  <a class="back-link" href="haus3.html" aria-label="Zurück zum Raum des Fischmanns">← Zurück zu Mr. Fish</a>
+
+  <div class="dialogue-layer" id="dialogue-layer" hidden>
+    <section
+      class="dialogue"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialogue-speaker"
+      aria-describedby="dialogue-text"
+    >
+      <p class="speaker" id="dialogue-speaker">TEICH</p>
+      <p class="dialogue-text" id="dialogue-text"></p>
+      <div class="dialogue-actions">
+        <button class="dialogue-close" id="dialogue-close" type="button">Weiter</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="map.js?v=21"></script>
+  <script>
+    const scene = document.querySelector("#scene");
+    const dialogueLayer = document.querySelector("#dialogue-layer");
+    const dialogueSpeaker = document.querySelector("#dialogue-speaker");
+    const dialogueText = document.querySelector("#dialogue-text");
+    const dialogueClose = document.querySelector("#dialogue-close");
+    const pondHotspot = document.querySelector("#pond-hotspot");
+    let lastFocusedElement = null;
+
+    function showPondMessage(message) {
+      lastFocusedElement = document.activeElement;
+      dialogueSpeaker.textContent = "TEICH";
+      dialogueText.textContent = message;
+      dialogueLayer.hidden = false;
+      scene.inert = true;
+      dialogueClose.focus();
+    }
+
+    function closePondMessage() {
+      dialogueLayer.hidden = true;
+      scene.inert = false;
+      const focusTarget = lastFocusedElement && lastFocusedElement.isConnected
+        ? lastFocusedElement
+        : pondHotspot;
+      if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
+    }
+
+    function hasFishingRod() {
+      return window.StarSiteInventory?.has("Item013") === true;
+    }
+
+    pondHotspot.addEventListener("click", () => {
+      if (!hasFishingRod()) {
+        showPondMessage("Der Teich sieht ruhig und geheimnisvoll aus. Ohne Angel kannst du hier allerdings nichts ausrichten. Vielleicht hat Mr. Fish eine passende Angel im Angebot.");
+        return;
+      }
+
+      showPondMessage("Du holst deine Angel hervor und wirfst sie in den Teich. Kleine Wellen breiten sich auf dem Wasser aus. Vielleicht beißt bald etwas an ...");
+    });
+
+    dialogueClose.addEventListener("click", closePondMessage);
+    dialogueLayer.addEventListener("click", event => {
+      if (event.target === dialogueLayer) closePondMessage();
+    });
+    dialogueLayer.addEventListener("keydown", event => {
+      if (event.key === "Escape") closePondMessage();
+    });
+  </script>
+</body>
+</html>

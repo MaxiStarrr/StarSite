@@ -658,14 +658,29 @@
 
     function startFishmanConversation() {
       window.StarSiteInventory?.unlockCurrencies?.();
-      // Record the conversation as soon as the player actually speaks to
-      // Mr. Fish. Do not require opening the shop to unlock Mr. Triangle.
+      lastFocusedElement = document.activeElement;
+
+      // The first interaction shows the introduction. Once Mr. Fish has been
+      // spoken to, every later interaction opens his shop immediately.
+      let hasSpokenToMrFish = false;
+      try {
+        hasSpokenToMrFish = localStorage.getItem("starsite-mr-fish-spoken") === "true";
+      } catch (error) {
+        console.warn("StarSite: Der Gesprächsfortschritt konnte nicht gelesen werden.", error);
+      }
+
+      if (hasSpokenToMrFish) {
+        openFishShop();
+        return;
+      }
+
+      // Keep the progression marker so Mr. Triangle can offer riddle 3.
       try {
         localStorage.setItem("starsite-mr-fish-spoken", "true");
       } catch (error) {
         console.warn("StarSite: Das Gespräch mit Mr. Fish konnte nicht gespeichert werden.", error);
       }
-      lastFocusedElement = document.activeElement;
+
       fishmanDialogueStep = 0;
       showFishmanDialogueStep();
       dialogueClose.focus();

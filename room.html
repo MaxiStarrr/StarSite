@@ -269,7 +269,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=18"></script>
+  <script src="map.js?v=19"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {
@@ -1027,8 +1027,30 @@
       if (event.key === "Escape") closeDialogue();
     });
 
+    const firstRoomGreetingKey = "starsite-haus1-first-greeting-shown";
+    let shouldShowFirstRoomGreeting = false;
+
     if (playerName) {
-      showDialogue("DAS GANZE ZIMMER IST GRAU?");
+      try {
+        shouldShowFirstRoomGreeting = localStorage.getItem(firstRoomGreetingKey) !== "true";
+        if (shouldShowFirstRoomGreeting) {
+          localStorage.setItem(firstRoomGreetingKey, "true");
+        }
+      } catch (error) {
+        // If persistent storage is blocked, fall back to this browser tab's session.
+        try {
+          shouldShowFirstRoomGreeting = sessionStorage.getItem(firstRoomGreetingKey) !== "true";
+          if (shouldShowFirstRoomGreeting) {
+            sessionStorage.setItem(firstRoomGreetingKey, "true");
+          }
+        } catch (sessionError) {
+          shouldShowFirstRoomGreeting = true;
+        }
+      }
+
+      if (shouldShowFirstRoomGreeting) {
+        showDialogue("DAS GANZE ZIMMER IST GRAU?");
+      }
     }
   </script>
 </body>

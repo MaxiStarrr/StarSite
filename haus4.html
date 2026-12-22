@@ -239,8 +239,8 @@
     }
     @media(prefers-reduced-motion:reduce) {
       .fishing-prompt { animation:none; }
-      .fishing-marker.is-moving,
-      .fishing-countdown-fill.is-running { animation-duration:.01ms; }
+      /* The marker motion is gameplay feedback, so keep its timing in sync
+         with the keyboard window even when decorative motion is reduced. */
     }
   </style>
 </head>

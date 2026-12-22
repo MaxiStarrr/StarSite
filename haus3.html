@@ -48,6 +48,177 @@
         4% 78%,0 65%,16% 43%,29% 15%
       );
     }
+
+    .fish-shop-overlay[hidden] { display:none !important; }
+    .fish-shop-overlay {
+      position:fixed;
+      z-index:160;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding:20px;
+      overflow:auto;
+      background:rgba(35,31,29,.62);
+      backdrop-filter:blur(4px);
+    }
+    .fish-shop-dialog {
+      width:min(760px,96vw);
+      max-height:min(90svh,820px);
+      overflow:auto;
+      padding:clamp(22px,4vw,36px);
+      border:1px solid #eee3dc;
+      border-radius:24px;
+      background:#fffaf5;
+      color:#514a48;
+      box-shadow:0 24px 80px rgba(0,0,0,.32);
+      animation:dialogue-arrive .2s ease both;
+    }
+    .fish-shop-header {
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:8px;
+    }
+    .fish-shop-eyebrow {
+      margin:0 0 8px;
+      color:#ad8188;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+    .fish-shop-title {
+      margin:0;
+      color:#514a48;
+      font:400 clamp(27px,4vw,36px)/1.15 Georgia,"Times New Roman",serif;
+    }
+    .fish-shop-close {
+      flex:0 0 36px;
+      width:36px;
+      height:36px;
+      display:grid;
+      place-items:center;
+      border:1px solid #eadbd4;
+      border-radius:50%;
+      background:#fffefd;
+      color:#8d7773;
+      font:24px/1 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      cursor:pointer;
+    }
+    .fish-shop-close:hover { background:#fff1ef; }
+    .fish-shop-intro {
+      margin:10px 0 18px;
+      color:#81736d;
+      font:15px/1.65 Georgia,"Times New Roman",serif;
+    }
+    .fish-shop-wallet {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:0 0 20px;
+    }
+    .fish-shop-wallet span {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 11px;
+      border:1px solid #f0e2d9;
+      border-radius:11px;
+      background:#fff3f0;
+      color:#80666a;
+      font-size:11px;
+    }
+    .fish-shop-wallet strong {
+      color:#a16f79;
+      font-size:12px;
+      font-variant-numeric:tabular-nums;
+    }
+    .fish-shop-products {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:13px;
+    }
+    .fish-shop-product {
+      min-width:0;
+      display:grid;
+      grid-template-columns:92px minmax(0,1fr);
+      align-items:center;
+      gap:14px;
+      padding:14px;
+      border:1px solid #eee3dc;
+      border-radius:16px;
+      background:linear-gradient(145deg,#fffefd,#fff6f1);
+    }
+    .fish-shop-item-art {
+      position:relative;
+      width:92px;
+      height:92px;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      border:1px dashed #e7d4cb;
+      border-radius:14px;
+      background:#fffaf7;
+    }
+    .fish-shop-art-placeholder {
+      color:#ad8188;
+      font:700 12px/1 ui-rounded,"Avenir Next",Avenir,sans-serif;
+    }
+    .fish-shop-item-image {
+      position:absolute;
+      inset:7px;
+      width:calc(100% - 14px);
+      height:calc(100% - 14px);
+      object-fit:contain;
+    }
+    .fish-shop-item-info { min-width:0; }
+    .fish-shop-item-name {
+      margin:0 0 7px;
+      color:#594e4a;
+      font:400 20px/1.2 Georgia,"Times New Roman",serif;
+    }
+    .fish-shop-price {
+      margin:0 0 11px;
+      color:#98767b;
+      font-size:11px;
+      font-weight:700;
+    }
+    .fish-shop-buy {
+      min-height:38px;
+      padding:0 14px;
+      border:0;
+      border-radius:11px;
+      background:#f2c9cf;
+      color:#684f52;
+      font:700 11px/1 ui-rounded,"Avenir Next",Avenir,sans-serif;
+      cursor:pointer;
+      transition:background .16s ease,transform .16s ease;
+    }
+    .fish-shop-buy:hover:not(:disabled) {
+      background:#edbbc4;
+      transform:translateY(-1px);
+    }
+    .fish-shop-buy:disabled {
+      background:#eee8e3;
+      color:#9b918c;
+      cursor:default;
+    }
+    .fish-shop-status {
+      min-height:1.6em;
+      margin:17px 0 0;
+      color:#94777a;
+      font-size:12px;
+      line-height:1.6;
+    }
+    @media(max-width:620px) {
+      .fish-shop-overlay { padding:10px; }
+      .fish-shop-dialog { width:100%; padding:21px 16px; border-radius:17px; }
+      .fish-shop-products { grid-template-columns:1fr; }
+      .fish-shop-product { grid-template-columns:78px minmax(0,1fr); gap:12px; padding:11px; }
+      .fish-shop-item-art { width:78px; height:78px; }
+      .fish-shop-item-name { font-size:18px; }
+    }
   </style>
 </head>
 <body data-room-id="haus3" data-room-name="Raum des Fischmanns" data-map-visible="true">
@@ -82,22 +253,115 @@
     </section>
   </div>
 
-  <script src="map.js?v=19"></script>
+  <div class="fish-shop-overlay" id="fish-shop-overlay" hidden>
+    <section class="fish-shop-dialog" role="dialog" aria-modal="true" aria-labelledby="fish-shop-title">
+      <header class="fish-shop-header">
+        <div>
+          <p class="fish-shop-eyebrow">DER LADEN DES FISCHMANNS</p>
+          <h2 class="fish-shop-title" id="fish-shop-title">Kleiner Fisch-Shop</h2>
+        </div>
+        <button class="fish-shop-close" id="fish-shop-close" type="button" aria-label="Zurück zum Gespräch">×</button>
+      </header>
+      <p class="fish-shop-intro">Schön, dass du helfen möchtest. Das hier habe ich noch im Angebot.</p>
+      <div class="fish-shop-wallet" aria-label="Dein Münzbestand">
+        <span>?-Coins <strong id="fish-shop-question-balance">0</strong></span>
+        <span>Fisch-Coins <strong id="fish-shop-fish-balance">0</strong></span>
+      </div>
+      <div class="fish-shop-products">
+        <article class="fish-shop-product">
+          <div class="fish-shop-item-art">
+            <span class="fish-shop-art-placeholder">Item13</span>
+            <img class="fish-shop-item-image" src="assets/items/Item013.png" alt="Item13" draggable="false">
+          </div>
+          <div class="fish-shop-item-info">
+            <h3 class="fish-shop-item-name">Item13</h3>
+            <p class="fish-shop-price">2 ?-Coins</p>
+            <button class="fish-shop-buy" type="button" data-buy-item="Item013">Kaufen</button>
+          </div>
+        </article>
+        <article class="fish-shop-product">
+          <div class="fish-shop-item-art">
+            <span class="fish-shop-art-placeholder">Item05</span>
+            <img class="fish-shop-item-image" src="assets/items/Item005.png" alt="Item05" draggable="false">
+          </div>
+          <div class="fish-shop-item-info">
+            <h3 class="fish-shop-item-name">Item05</h3>
+            <p class="fish-shop-price">200 Fisch-Coins</p>
+            <button class="fish-shop-buy" type="button" data-buy-item="Item005">Kaufen</button>
+          </div>
+        </article>
+      </div>
+      <p class="fish-shop-status" id="fish-shop-status" aria-live="polite">Wähle einen Gegenstand aus.</p>
+    </section>
+  </div>
+
+  <script src="map.js?v=20"></script>
   <script>
     const scene = document.querySelector("#scene");
     const dialogueLayer = document.querySelector("#dialogue-layer");
     const dialogueSpeaker = document.querySelector("#dialogue-speaker");
     const dialogueText = document.querySelector("#dialogue-text");
     const dialogueClose = document.querySelector("#dialogue-close");
-    const roomArtwork = document.querySelector(".room-art");
+    const fishShopLayer = document.querySelector("#fish-shop-overlay");
+    const fishShopClose = document.querySelector("#fish-shop-close");
+    const fishShopStatus = document.querySelector("#fish-shop-status");
+    const fishShopQuestionBalance = document.querySelector("#fish-shop-question-balance");
+    const fishShopFishBalance = document.querySelector("#fish-shop-fish-balance");
     let lastFocusedElement = null;
+    let dialogueMode = "single";
+    let fishmanDialogueStep = 0;
+
+    const fishmanDialogue = [
+      {
+        speaker: "FISCHMANN",
+        text: "Junge Dame, gut das sie kommen. Wir brauchen ihre Hilfe.. DER LADEN IST am ZERFALLEN"
+      },
+      {
+        speaker: "STERNCHEN",
+        text: "wie kann ich denn helfen mr... Fisch?"
+      },
+      {
+        speaker: "FISCH",
+        text: "Ich habe keine Fische mehr zum KOCHEN, bitte bitte hilf mit"
+      }
+    ];
+
+    const fishShopProducts = {
+      Item013: { id: "Item013", name: "Item13", currency: "question", price: 2, currencyName: "?-Coins" },
+      Item005: { id: "Item005", name: "Item05", currency: "fish", price: 200, currencyName: "Fisch-Coins" }
+    };
 
     function showDialogue(message, speaker = "Sternchen") {
       lastFocusedElement = document.activeElement;
+      dialogueMode = "single";
       dialogueSpeaker.textContent = speaker;
       dialogueText.textContent = message;
+      dialogueClose.textContent = "Weiter";
       dialogueLayer.hidden = false;
+      fishShopLayer.hidden = true;
       scene.inert = true;
+      dialogueClose.focus();
+    }
+
+    function showFishmanDialogueStep() {
+      const line = fishmanDialogue[fishmanDialogueStep];
+      if (!line) return;
+      dialogueSpeaker.textContent = line.speaker;
+      dialogueText.textContent = line.text;
+      dialogueClose.textContent = fishmanDialogueStep === fishmanDialogue.length - 1
+        ? "Öffne Shop"
+        : "Weiter";
+      dialogueMode = "fishman";
+      dialogueLayer.hidden = false;
+      fishShopLayer.hidden = true;
+      scene.inert = true;
+    }
+
+    function startFishmanConversation() {
+      window.StarSiteInventory?.unlockCurrencies?.();
+      lastFocusedElement = document.activeElement;
+      fishmanDialogueStep = 0;
+      showFishmanDialogueStep();
       dialogueClose.focus();
     }
 
@@ -109,23 +373,125 @@
       }
     }
 
+    function openFishShop() {
+      dialogueLayer.hidden = true;
+      fishShopLayer.hidden = false;
+      scene.inert = true;
+      fishShopStatus.textContent = "Wähle einen Gegenstand aus.";
+      renderFishShop();
+      fishShopClose.focus();
+    }
+
+    function closeFishShop() {
+      fishShopLayer.hidden = true;
+      showFishmanDialogueStep();
+      dialogueClose.focus();
+    }
+
+    function renderFishShop() {
+      const inventory = window.StarSiteInventory;
+      if (!inventory) {
+        fishShopStatus.textContent = "Das Inventar konnte gerade nicht geladen werden.";
+        return;
+      }
+
+      fishShopQuestionBalance.textContent = String(inventory.getCurrencyBalance("question"));
+      fishShopFishBalance.textContent = String(inventory.getCurrencyBalance("fish"));
+
+      document.querySelectorAll("[data-buy-item]").forEach(button => {
+        const alreadyOwned = inventory.has(button.dataset.buyItem);
+        button.disabled = alreadyOwned;
+        button.textContent = alreadyOwned ? "Bereits gekauft" : "Kaufen";
+      });
+    }
+
+    function buyFishShopItem(itemId) {
+      const product = fishShopProducts[itemId];
+      const inventory = window.StarSiteInventory;
+      if (!product || !inventory) return;
+
+      if (inventory.has(product.id)) {
+        fishShopStatus.textContent = "Diesen Gegenstand hast du bereits.";
+        renderFishShop();
+        return;
+      }
+
+      const balance = inventory.getCurrencyBalance(product.currency);
+      if (balance < product.price) {
+        fishShopStatus.textContent = "Dir fehlen noch " +
+          (product.price - balance) + " " + product.currencyName + ".";
+        return;
+      }
+
+      if (!inventory.spendCurrency(product.currency, product.price)) {
+        fishShopStatus.textContent = "Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut.";
+        renderFishShop();
+        return;
+      }
+
+      if (!inventory.add(product.id)) {
+        inventory.addCurrency(product.currency, product.price);
+        fishShopStatus.textContent = "Der Gegenstand konnte nicht gespeichert werden. Deine Münzen wurden zurückgegeben.";
+        renderFishShop();
+        return;
+      }
+
+      fishShopStatus.textContent = product.name + " gekauft! Der Gegenstand liegt jetzt in deinem Inventar.";
+      renderFishShop();
+    }
+
     const lockedDoorMessage = "Ich glaube gegen die Tür zu rennen ohne Schlüssel ist keine so gute Idee...";
 
     document.querySelector("#haus3-locked-door").addEventListener("click", () => {
       showDialogue(lockedDoorMessage);
     });
 
-    document.querySelector("#fishman-hotspot").addEventListener("click", () => {
-      showDialogue("Der Fischmann mustert dich schweigend. Was er wohl zu sagen hat?", "FISCHMANN");
+    document.querySelector("#fishman-hotspot").addEventListener("click", startFishmanConversation);
+
+    dialogueClose.addEventListener("click", () => {
+      if (dialogueMode === "fishman") {
+        if (fishmanDialogueStep < fishmanDialogue.length - 1) {
+          fishmanDialogueStep += 1;
+          showFishmanDialogueStep();
+        } else {
+          openFishShop();
+        }
+        return;
+      }
+      closeDialogue();
     });
 
-    dialogueClose.addEventListener("click", closeDialogue);
     dialogueLayer.addEventListener("click", event => {
       if (event.target === dialogueLayer) closeDialogue();
     });
     dialogueLayer.addEventListener("keydown", event => {
       if (event.key === "Escape") closeDialogue();
     });
+
+    fishShopClose.addEventListener("click", closeFishShop);
+    fishShopLayer.addEventListener("click", event => {
+      if (event.target === fishShopLayer) closeFishShop();
+    });
+    fishShopLayer.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeFishShop();
+    });
+
+    document.querySelectorAll("[data-buy-item]").forEach(button => {
+      button.addEventListener("click", () => buyFishShopItem(button.dataset.buyItem));
+    });
+
+    document.querySelectorAll(".fish-shop-item-image").forEach(image => {
+      image.addEventListener("load", () => {
+        const placeholder = image.previousElementSibling;
+        if (placeholder) placeholder.hidden = true;
+      }, { once: true });
+      image.addEventListener("error", () => {
+        image.hidden = true;
+      }, { once: true });
+    });
+
+    window.addEventListener("starsite:currency-updated", renderFishShop);
+    window.addEventListener("storage", renderFishShop);
   </script>
 </body>
 </html>

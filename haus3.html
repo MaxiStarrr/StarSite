@@ -601,6 +601,7 @@
     let lastFocusedElement = null;
     let dialogueMode = "single";
     let fishmanDialogueStep = 0;
+    let returnToFishShopAfterDialogue = false;
 
     const fishmanDialogue = [
       {
@@ -688,6 +689,16 @@
 
     function closeDialogue() {
       dialogueLayer.hidden = true;
+
+      if (returnToFishShopAfterDialogue) {
+        returnToFishShopAfterDialogue = false;
+        fishShopLayer.hidden = false;
+        scene.inert = true;
+        renderFishShop();
+        fishShopClose.focus();
+        return;
+      }
+
       scene.inert = false;
       if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
         lastFocusedElement.focus();
@@ -843,6 +854,11 @@
 
       fishShopStatus.textContent = product.name + " gekauft! Der Gegenstand liegt jetzt in deinem Inventar.";
       renderFishShop();
+
+      if (itemId === "Item004") {
+        returnToFishShopAfterDialogue = true;
+        showDialogue("WARTE... Passwort ist: 59253", "MR. FISCH");
+      }
     }
 
     // This door is intentionally always accessible and leads to the pond room.

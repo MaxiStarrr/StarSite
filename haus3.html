@@ -481,13 +481,20 @@
     });
 
     document.querySelectorAll(".fish-shop-item-image").forEach(image => {
-      image.addEventListener("load", () => {
-        const placeholder = image.previousElementSibling;
+      const placeholder = image.previousElementSibling;
+      const hidePlaceholder = () => {
         if (placeholder) placeholder.hidden = true;
-      }, { once: true });
+      };
+      image.addEventListener("load", hidePlaceholder, { once: true });
       image.addEventListener("error", () => {
         image.hidden = true;
       }, { once: true });
+
+      // The image may already have loaded from cache before these listeners ran.
+      if (image.complete) {
+        if (image.naturalWidth > 0) hidePlaceholder();
+        else image.hidden = true;
+      }
     });
 
     window.addEventListener("starsite:currency-updated", renderFishShop);

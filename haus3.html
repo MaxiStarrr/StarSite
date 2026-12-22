@@ -226,6 +226,11 @@
       position:fixed;
       z-index:150;
       inset:0;
+      /* Reset the shared room.css dialogue positioning so this overlay
+         can occupy the full viewport and center its panel correctly. */
+      width:auto;
+      height:auto;
+      transform:none;
       display:grid;
       place-items:center;
       padding:2vh 2vw;

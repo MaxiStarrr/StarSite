@@ -286,6 +286,7 @@
     .sudoku-action:hover{filter:brightness(.97)}
     .sudoku-save-note{margin:16px 0 0;color:#ad9f98;font-size:10px;text-align:right}
     .sudoku-success-copy{margin:17px 0 0;color:#746761;font:16px/1.7 Georgia,"Times New Roman",serif}
+    .sudoku-reward-image{display:block;width:min(190px,42vw);height:145px;margin:18px auto 8px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(90,66,34,.18))}
     @media(max-width:760px){.sudoku-layout{grid-template-columns:1fr}.sudoku-side{padding:13px}.sudoku-number-pad{grid-template-columns:repeat(3,minmax(0,1fr))}.sudoku-number{min-height:42px}.sudoku-number-clear{grid-column:span 3}}
     @media(max-width:560px){.sudoku-dialog{padding:19px 13px}.sudoku-cell{font-size:clamp(15px,4.4vw,22px)}.sudoku-number{min-height:38px;font-size:16px}.sudoku-side{gap:10px}}
 
@@ -500,13 +501,22 @@
     </section>
   </div>
 
-  <div class="crossword-overlay" id="sudoku-success-layer" hidden>
+    <div class="crossword-overlay" id="sudoku-success-layer" hidden>
     <section class="crossword-dialog crossword-finish-dialog" role="dialog" aria-modal="true" aria-labelledby="sudoku-success-title">
-      <p class="crossword-eyebrow">DUNJAS SUDOKU · GELÖST</p>
-      <h2 id="sudoku-success-title">Du hast es geschafft!</h2>
-      <p class="sudoku-success-copy">„Du hast es wirklich gelöst! Ich saß schon ewig an diesem Sudoku. Vielen, vielen Dank!“</p>
-      <p class="crossword-quote-speaker">Dunja</p>
-      <div class="crossword-dialog-actions"><button class="crossword-primary" id="sudoku-success-close" type="button">Zurück ins Zimmer ♡</button></div>
+      <p class="crossword-eyebrow">RÄTSEL 02 · GELÖST</p>
+      <h2 id="sudoku-success-title">Na, das ging ja leicht.</h2>
+      <p class="sudoku-success-copy">Sternchen löste das Sudoku mit so einer Leichtigkeit, das war unglaublich. Sie nahm den Zettel, wirbelte ihn herum und freute sich, bis sie bemerkte, dass die ganze Zeit ein Schlüssel unter dem Zettel gelegen hatte ... Na gut.</p>
+      <div class="crossword-dialog-actions"><button class="crossword-primary" id="sudoku-success-next" type="button">Moment mal ...</button></div>
+    </section>
+  </div>
+
+  <div class="crossword-overlay" id="sudoku-reward-layer" hidden>
+    <section class="crossword-dialog crossword-finish-dialog" role="dialog" aria-modal="true" aria-labelledby="sudoku-reward-title">
+      <p class="crossword-eyebrow">GEGENSTAND GEFUNDEN</p>
+      <h2 id="sudoku-reward-title">Ein Schlüssel!</h2>
+      <img class="sudoku-reward-image" src="assets/items/Item002.svg" alt="Ein alter goldener Schlüssel">
+      <p class="sudoku-success-copy" id="sudoku-reward-description">Der Schlüssel lag tatsächlich die ganze Zeit unter dem Zettel. Er wurde deinem Inventar hinzugefügt.</p>
+      <div class="crossword-dialog-actions"><button class="crossword-primary" id="sudoku-reward-close" type="button">Ins Inventar</button></div>
     </section>
   </div>
 
@@ -537,7 +547,7 @@
     </section>
   </div>
 
-  <script src="map.js?v=15"></script>
+  <script src="map.js?v=16"></script>
   <script>
     const playerName = localStorage.getItem("starsite-player-name");
     if (!playerName) {

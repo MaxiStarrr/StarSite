@@ -667,6 +667,7 @@
     const sudokuGrid=document.querySelector("#sudoku-grid");
     const sudokuFeedback=document.querySelector("#sudoku-feedback");
     const sudokuSuccessLayer=document.querySelector("#sudoku-success-layer");
+    const sudokuRewardLayer=document.querySelector("#sudoku-reward-layer");
     const sudokuProgressKey="starsite-haus2-sudoku-progress";
     const sudokuCompleteKey="starsite-haus2-sudoku-complete";
     const sudokuGivens=[
@@ -680,11 +681,20 @@
     function isSudokuAlreadySolved(){
       try{return localStorage.getItem(sudokuCompleteKey)==="true";}catch(error){return false;}
     }
+    function hasSudokuKey(){
+      return window.StarSiteInventory?.has("Item002") === true;
+    }
+
     function openLetter(){
       lastFocusedElement=document.activeElement;
       const done=isSudokuAlreadySolved();
-      letterStart.disabled=done;
-      letterStart.textContent=done?"Sudoku bereits gelöst ✓":"Sudoku starten ♡";
+      const hasKey=hasSudokuKey();
+      letterStart.disabled=done&&hasKey;
+      letterStart.textContent=!done
+        ?"Sudoku starten ♡"
+        :hasKey
+          ?"Sudoku bereits gelöst ✓"
+          :"Schlüssel abholen ♡";
       letterLayer.hidden=false; scene.inert=true; letterClose.focus();
     }
     function closeLetter(){
@@ -810,8 +820,48 @@
       }
       renderSudokuGrid();
     }
+    function showSudokuSuccess(){
+      letterLayer.hidden=true;
+      sudokuLayer.hidden=true;
+      sudokuSuccessLayer.hidden=false;
+      scene.inert=true;
+      document.querySelector("#sudoku-success-next").focus();
+    }
+
+    function showSudokuReward(){
+      sudokuSuccessLayer.hidden=true;
+      sudokuRewardLayer.hidden=false;
+      scene.inert=true;
+
+      const description=document.querySelector("#sudoku-reward-description");
+      if(hasSudokuKey()){
+        description.textContent="Der Schlüssel liegt nun in deinem Inventar. Er könnte eine weitere Tür öffnen.";
+      }else{
+        const added=window.StarSiteInventory?.add("Item002")===true;
+        description.textContent=added
+          ?"Der Schlüssel lag tatsächlich die ganze Zeit unter dem Zettel. Er wurde deinem Inventar hinzugefügt."
+          :"Der Schlüssel lag unter dem Zettel. Das Inventar konnte ihn gerade nicht aufnehmen.";
+      }
+      document.querySelector("#sudoku-reward-close").focus();
+    }
+
+    function closeSudokuReward(){
+      sudokuRewardLayer.hidden=true;
+      scene.inert=false;
+      document.querySelector("#note-hotspot").focus();
+    }
+
+    function closeSudokuSuccess(){
+      sudokuSuccessLayer.hidden=true;
+      scene.inert=false;
+      document.querySelector("#note-hotspot").focus();
+    }
+
     function openSudoku(){
-      if(isSudokuAlreadySolved())return;
+      if(isSudokuAlreadySolved()){
+        showSudokuSuccess();
+        return;
+      }
       buildSudoku();letterLayer.hidden=true;sudokuLayer.hidden=false;scene.inert=true;
       if(sudokuButtons[selectedSudokuIndex])sudokuButtons[selectedSudokuIndex].focus();
     }
@@ -821,8 +871,7 @@
     function finishSudoku(){
       try{localStorage.setItem(sudokuCompleteKey,"true");localStorage.removeItem(sudokuProgressKey);}
       catch(error){sudokuFeedback.textContent="Das Sudoku ist gelöst, aber dein Browser konnte den Erfolg nicht speichern.";}
-      sudokuLayer.hidden=true;sudokuSuccessLayer.hidden=false;
-      document.querySelector("#sudoku-success-close").focus();
+      showSudokuSuccess();
     }
     function checkSudoku(){
       const conflicts=sudokuConflictIndexes();
@@ -845,14 +894,19 @@
     document.querySelector("#sudoku-close").addEventListener("click",closeSudoku);
     sudokuLayer.addEventListener("click",event=>{if(event.target===sudokuLayer)closeSudoku();});
     sudokuLayer.addEventListener("keydown",event=>{if(event.key==="Escape")closeSudoku();});
-    document.querySelector("#sudoku-success-close").addEventListener("click",()=>{
-      sudokuSuccessLayer.hidden=true;letterLayer.hidden=true;scene.inert=false;document.querySelector("#note-hotspot").focus();
-    });
+    document.querySelector("#sudoku-success-next").addEventListener("click",showSudokuReward);
     sudokuSuccessLayer.addEventListener("click",event=>{
-      if(event.target===sudokuSuccessLayer){sudokuSuccessLayer.hidden=true;letterLayer.hidden=true;scene.inert=false;}
+      if(event.target===sudokuSuccessLayer)closeSudokuSuccess();
     });
     sudokuSuccessLayer.addEventListener("keydown",event=>{
-      if(event.key==="Escape"){sudokuSuccessLayer.hidden=true;letterLayer.hidden=true;scene.inert=false;document.querySelector("#note-hotspot").focus();}
+      if(event.key==="Escape")closeSudokuSuccess();
+    });
+    document.querySelector("#sudoku-reward-close").addEventListener("click",closeSudokuReward);
+    sudokuRewardLayer.addEventListener("click",event=>{
+      if(event.target===sudokuRewardLayer)closeSudokuReward();
+    });
+    sudokuRewardLayer.addEventListener("keydown",event=>{
+      if(event.key==="Escape")closeSudokuReward();
     });
 
     document.querySelector("#glass-table-hotspot").addEventListener("click", () => {

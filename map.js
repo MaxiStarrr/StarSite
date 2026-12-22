@@ -9,6 +9,8 @@
   const inventoryKey = "starsite-inventory-items";
   const currencyKey = "starsite-currency-balances";
   const currenciesUnlockedKey = "starsite-currencies-unlocked";
+  const fishingCatchesKey = "starsite-fishing-catches";
+  const fishingAtlasPath = "assets/Angelbares-atlas-alpha.png?v=1";
 
   // Stable item IDs: future sprites can be added here without changing existing IDs.
   const itemCatalog = {
@@ -49,6 +51,73 @@
       alt: "Angel"
     }
   };
+
+  // Cropped coordinates in the transparent 360 x 240 atlas, ordered as in the
+  // original sprite sheet. Angelbar06 is a displayed dud, never an inventory item.
+  const fishingSprites = {
+    Angelbar01: { x: 8, y: 22, width: 105, height: 75 },
+    Angelbar02: { x: 131, y: 7, width: 97, height: 106 },
+    Angelbar03: { x: 247, y: 31, width: 106, height: 59 },
+    Angelbar04: { x: 8, y: 162, width: 104, height: 35 },
+    Angelbar05: { x: 128, y: 154, width: 105, height: 51 },
+    Angelbar06: { x: 248, y: 130, width: 103, height: 100 }
+  };
+
+  function setFishingSprite(element, fishId, maxWidth, maxHeight) {
+    const sprite = fishingSprites[fishId];
+    if (!sprite || !element) return false;
+    const scale = Math.min(maxWidth / sprite.width, maxHeight / sprite.height);
+    element.style.width = (sprite.width * scale).toFixed(2) + "px";
+    element.style.height = (sprite.height * scale).toFixed(2) + "px";
+    element.style.backgroundImage = 'url("' + fishingAtlasPath + '")';
+    element.style.backgroundSize = (360 * scale).toFixed(2) + "px " +
+      (240 * scale).toFixed(2) + "px";
+    element.style.backgroundPosition = (-sprite.x * scale).toFixed(2) + "px " +
+      (-sprite.y * scale).toFixed(2) + "px";
+    element.style.backgroundRepeat = "no-repeat";
+    element.style.flex = "0 0 auto";
+    element.setAttribute("role", "img");
+    element.setAttribute("aria-label", fishId);
+    return true;
+  }
+
+  function getFishingCatches() {
+    const catches = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(fishingCatchesKey) || "{}");
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) return catches;
+      Object.keys(fishingSprites).forEach(fishId => {
+        if (fishId === "Angelbar06") return;
+        const quantity = saved[fishId];
+        if (Number.isSafeInteger(quantity) && quantity > 0) catches[fishId] = quantity;
+      });
+    } catch (error) {
+      console.warn("StarSite: Angel-Fänge konnten nicht gelesen werden.", error);
+    }
+    return catches;
+  }
+
+  function addFishingCatch(fishId) {
+    if (!Object.prototype.hasOwnProperty.call(fishingSprites, fishId) || fishId === "Angelbar06") {
+      console.warn("StarSite: Dieser Fang kann nicht eingelagert werden:", fishId);
+      return false;
+    }
+    const catches = getFishingCatches();
+    const currentQuantity = catches[fishId] || 0;
+    if (currentQuantity >= Number.MAX_SAFE_INTEGER) return false;
+    catches[fishId] = currentQuantity + 1;
+    try {
+      localStorage.setItem(fishingCatchesKey, JSON.stringify(catches));
+    } catch (error) {
+      console.warn("StarSite: Angel-Fang konnte nicht gespeichert werden.", error);
+      return false;
+    }
+    renderInventory();
+    window.dispatchEvent(new CustomEvent("starsite:fishing-catch-updated", {
+      detail: { fishId, quantity: catches[fishId] }
+    }));
+    return catches[fishId];
+  }
 
   function getInventory() {
     try {
@@ -156,7 +225,9 @@
     if (!count || !list) return;
 
     const items = getInventory();
-    count.textContent = String(items.length);
+    const fishingCatches = getFishingCatches();
+    const totalFishingCatches = Object.values(fishingCatches).reduce((sum, quantity) => sum + quantity, 0);
+    count.textContent = String(items.length + totalFishingCatches);
     list.replaceChildren();
 
     const balances = getCurrencyBalances();
@@ -164,10 +235,10 @@
     questionCurrencyValue.textContent = String(balances.question);
     fishCurrencyValue.textContent = String(balances.fish);
 
-    if (items.length === 0) {
+    if (items.length === 0 && totalFishingCatches === 0) {
       const empty = document.createElement("p");
       empty.className = "inventory-empty";
-      empty.textContent = "Hier ist noch alles leer. Entdeckte Gegenstände erscheinen hier.";
+      empty.textContent = "Hier ist noch alles leer. Entdeckte Gegenstände und Fänge erscheinen hier.";
       list.append(empty);
       return;
     }
@@ -194,6 +265,24 @@
       const id = document.createElement("span");
       id.className = "inventory-item-id";
       id.textContent = itemData.id;
+      card.append(image, name, id);
+      list.append(card);
+    });
+
+    Object.keys(fishingSprites).forEach(fishId => {
+      const quantity = fishingCatches[fishId] || 0;
+      if (quantity < 1) return;
+      const card = document.createElement("div");
+      card.className = "inventory-item-card fishing-inventory-card";
+      const image = document.createElement("div");
+      image.className = "inventory-item-image fishing-inventory-sprite";
+      setFishingSprite(image, fishId, 100, 53);
+      const name = document.createElement("span");
+      name.className = "inventory-item-name";
+      name.textContent = fishId;
+      const id = document.createElement("span");
+      id.className = "inventory-item-id";
+      id.textContent = "× " + String(quantity);
       card.append(image, name, id);
       list.append(card);
     });
@@ -228,6 +317,8 @@
     add: addInventoryItem,
     has: hasInventoryItem,
     list: getInventory,
+    getFishingCatches,
+    addFishingCatch,
     unlockCurrencies,
     getCurrencyBalance,
     getCurrencies: getCurrencyBalances,

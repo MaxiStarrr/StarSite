@@ -332,7 +332,16 @@
       const waitMinimum = 5000;
       const waitVariation = 5000;
       const biteWindowDuration = 2000;
-      const sweepDuration = 2400;
+      let sweepDuration = 2400;
+      const fishingSweepDurations = {
+        Angelbar01: 3000, // 30%: common, slowest
+        Angelbar02: 2200, // 10%: rare
+        Angelbar03: 2700, // 20%
+        Angelbar04: 1900, // 5%: rarest, fastest
+        Angelbar05: 2450, // 15%
+        Angelbar06: 2700  // 20%: dud
+      };
+      let selectedCatchId = null;
       const targetStart = 0.43;
       const targetEnd = 0.57;
 
@@ -419,7 +428,7 @@
         state = "rules";
         showPanel({
           title: "So funktioniert das Angeln",
-          text: "Wirf die Angel aus und warte 5 bis 10 Sekunden. Sobald etwas anbeißt, ertönt ein Signal. Dann hast du nur 2 Sekunden, um mit der Leertaste zu reagieren. Danach startet das Fang-Minispiel: Drücke die Leertaste genau dann, wenn der rote Strich durch den grünen Bereich läuft. Triffst du ihn, gehört der Fang dir!",
+          text: "Wirf die Angel aus und warte 5 bis 10 Sekunden. Sobald etwas anbeißt, ertönt ein Signal. Dann hast du nur 2 Sekunden, um mit der Leertaste zu reagieren. Danach startet das Fang-Minispiel: Drücke die Leertaste genau dann, wenn der rote Strich durch den grünen Bereich läuft. Je seltener der Fang, desto schneller bewegt sich der Strich!",
           buttonText: "Verstanden, losangeln",
           buttonAction: () => {
             try { localStorage.setItem(rulesKey, "true"); } catch (error) {}
@@ -513,6 +522,10 @@
         window.clearTimeout(biteTimer);
         biteTimer = null;
         state = "minigame";
+        // Determine the catch before the timing challenge so its rarity can
+        // set the marker speed. A miss still means the selected catch escapes.
+        selectedCatchId = chooseCatch();
+        sweepDuration = fishingSweepDurations[selectedCatchId] || 2400;
         showPanel({
           title: "Hol ihn dir!",
           text: "Einmal tief durchatmen und im richtigen Moment zuschlagen.",
@@ -525,6 +538,7 @@
         marker.classList.remove("is-moving");
         void marker.offsetWidth;
         sweepStartedAt = performance.now();
+        marker.style.animationDuration = sweepDuration + "ms";
         marker.classList.add("is-moving");
         sweepTimer = window.setTimeout(() => {
           showResult("Knapp daneben!", "Der richtige Moment ist vorbei. Der Fisch ist entkommen.", "Noch einmal angeln");
@@ -550,7 +564,8 @@
         }
 
         clearFishingTimers();
-        const fishId = chooseCatch();
+        const fishId = selectedCatchId;
+        selectedCatchId = null;
         if (fishId === "Angelbar06") {
           showResult(
             "Eine Niete!",
